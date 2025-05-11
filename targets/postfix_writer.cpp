@@ -240,13 +240,16 @@ void udf::postfix_writer::do_read_node(udf::read_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
-void udf::postfix_writer::do_while_node(udf::while_node * const node, int lvl) {
+void udf::postfix_writer::do_for_node(udf::for_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  int lbl1, lbl2;
+  int lbl1, lbl2, lbl3;
+  node->init()->accept(this, lvl);
   _pf.LABEL(mklbl(lbl1 = ++_lbl));
   node->condition()->accept(this, lvl);
   _pf.JZ(mklbl(lbl2 = ++_lbl));
   node->block()->accept(this, lvl + 2);
+  _pf.LABEL(mklbl(lbl3 = ++_lbl));
+  node->increment()->accept(this, lvl);
   _pf.JMP(mklbl(lbl1));
   _pf.LABEL(mklbl(lbl2));
 }
@@ -274,4 +277,39 @@ void udf::postfix_writer::do_if_else_node(udf::if_else_node * const node, int lv
   _pf.LABEL(mklbl(lbl1));
   node->elseblock()->accept(this, lvl + 2);
   _pf.LABEL(mklbl(lbl1 = lbl2));
+}
+
+
+//---------------------------------------------------------------------------
+
+void udf::postfix_writer::do_forward_node(udf::forward_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_public_node(udf::public_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_auto_node(udf::auto_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_return_node(udf::return_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_continue_node(udf::continue_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_break_node(udf::break_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_write_node(udf::write_node * const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::postfix_writer::do_writeln_node(udf::writeln_node * const node, int lvl) {
+  // TODO: implement this
 }
