@@ -214,18 +214,6 @@ void udf::xml_writer::do_if_else_node(udf::if_else_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
-void udf::xml_writer::do_forward_node(udf::forward_node * const node, int lvl) {
-  // TODO: implement this
-}
-
-void udf::xml_writer::do_public_node(udf::public_node * const node, int lvl) {
-  // TODO: implement this
-}
-
-void udf::xml_writer::do_auto_node(udf::auto_node * const node, int lvl) {
-  // TODO: implement this
-}
-
 void udf::xml_writer::do_continue_node(udf::continue_node * const node, int lvl) {
   // TODO: implement this
 }
@@ -244,6 +232,15 @@ void udf::xml_writer::do_writeln_node(udf::writeln_node * const node, int lvl) {
 
 void udf::xml_writer::do_write_node(udf::write_node * const node, int lvl) {
   // TODO: implement this
+}
+
+void udf::xml_writer::do_function_node(udf::function_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_block_node(udf::block_node * const node, int lvl) {
 }
 
 

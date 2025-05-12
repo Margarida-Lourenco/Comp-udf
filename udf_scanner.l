@@ -22,11 +22,16 @@
 "=="                   return tEQ; 
 "!="                   return tNE; 
 
-"for"                return tFOR; 
+"for"                  return tFOR; 
 "if"                   return tIF; 
 "else"                 return tELSE; 
 "print"                return tPRINT; 
-"read"                 return tREAD; 
+"read"                 return tREAD;
+"return"               return tRETURN;
+"write"                return tWRITE;
+"writeln"              return tWRITELN;
+"break"                return tBREAK;
+"continue"             return tCONTINUE;
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
 
