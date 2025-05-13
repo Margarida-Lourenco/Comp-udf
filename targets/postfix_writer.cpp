@@ -234,7 +234,7 @@ void udf::postfix_writer::do_read_node(udf::read_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   _pf.CALL("readi");
   _pf.LDFVAL32();
-  node->argument()->accept(this, lvl);
+  node/*-> argument() */->accept(this, lvl);
   _pf.STINT();
 }
 
@@ -302,12 +302,18 @@ void udf::postfix_writer::do_writeln_node(udf::writeln_node * const node, int lv
   // TODO: implement this
 }
 
-void udf::postfix_writer::do_function_node(udf::function_node * const node, int lvl) {
-
-}
-
 void udf::postfix_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
 }
 
 void udf::postfix_writer::do_block_node(udf::block_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_nullptr_node(udf::nullptr_node * const node, int lvl) {
+  // EMPTY
+}
+
+void udf::postfix_writer::do_function_call_node(udf::function_call_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_address_node(udf::address_node * const node, int lvl) {
 }

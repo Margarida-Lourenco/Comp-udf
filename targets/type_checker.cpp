@@ -173,7 +173,7 @@ void udf::type_checker::do_print_node(udf::print_node *const node, int lvl) {
 
 void udf::type_checker::do_read_node(udf::read_node *const node, int lvl) {
   try {
-    node->argument()->accept(this, lvl);
+    node/* ->argument() */->accept(this, lvl);
   } catch (const std::string &id) {
     throw "undeclared variable '" + id + "'";
   }
@@ -219,8 +219,15 @@ void udf::type_checker::do_writeln_node(udf::writeln_node *const node, int lvl) 
   // TODO: implement this
 }
 
-void udf::type_checker::do_function_node(udf::function_node *const node, int lvl) {}
-
 void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_node *const node, int lvl) {}
 
 void udf::type_checker::do_block_node(udf::block_node *const node, int lvl) {}
+
+void udf::type_checker::do_nullptr_node(udf::nullptr_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_function_call_node(udf::function_call_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_address_node(udf::address_node *const node, int lvl) {
+}

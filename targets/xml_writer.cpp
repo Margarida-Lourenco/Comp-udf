@@ -158,7 +158,7 @@ void udf::xml_writer::do_print_node(udf::print_node * const node, int lvl) {
 void udf::xml_writer::do_read_node(udf::read_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
-  node->argument()->accept(this, lvl + 2);
+  node/* ->argument() */->accept(this, lvl + 2);
   closeTag(node, lvl);
 }
 
@@ -234,13 +234,19 @@ void udf::xml_writer::do_write_node(udf::write_node * const node, int lvl) {
   // TODO: implement this
 }
 
-void udf::xml_writer::do_function_node(udf::function_node * const node, int lvl) {
-}
-
 void udf::xml_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
 }
 
 void udf::xml_writer::do_block_node(udf::block_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_nullptr_node(udf::nullptr_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_function_call_node(udf::function_call_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_address_node(udf::address_node * const node, int lvl) {
 }
 
 

@@ -65,7 +65,7 @@ stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }
 
 stmt : expr ';'                         { $$ = new udf::evaluation_node(LINE, $1); }
      | tPRINT expr ';'                  { $$ = new udf::print_node(LINE, $2); }
-     | tREAD lval ';'                   { $$ = new udf::read_node(LINE, $2); }
+     | tREAD                            { $$ = new udf::read_node(LINE); }
      | tRETURN expr                     { $$ = new udf::return_node(LINE, $2); }
      | tFOR '(' expr ';' expr ';' expr ')' stmt         { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
      | tBREAK                           { $$ = new udf::break_node(LINE); }
