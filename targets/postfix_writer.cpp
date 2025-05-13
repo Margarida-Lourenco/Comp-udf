@@ -317,3 +317,21 @@ void udf::postfix_writer::do_function_call_node(udf::function_call_node * const 
 
 void udf::postfix_writer::do_address_node(udf::address_node * const node, int lvl) {
 }
+
+void udf::postfix_writer::do_function_definition_node(udf::function_definition_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_function_declaration_node(udf::function_declaration_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_index_node(udf::index_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_input_node(udf::input_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
+}
+
+void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
+}
