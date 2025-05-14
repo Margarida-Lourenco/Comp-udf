@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tFOR tIF tWRITE tWRITELN tREAD tBEGIN tEND
+%token tFOR tIF tWRITE tWRITELN tINPUT tBEGIN tEND
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -65,7 +65,7 @@ stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }
 stmt : expr ';'                         { $$ = new udf::evaluation_node(LINE, $1); }
      | tWRITE   exprs ';'               { $$ = new udf::print_node(LINE, $2, false); }
      | tWRITELN exprs ';'               { $$ = new udf::print_node(LINE, $2, true); }
-     | tREAD                            { $$ = new udf::read_node(LINE); }
+     | tINPUT                           { $$ = new udf::input_node(LINE); }
      | tFOR '(' expr ';' expr ';' expr ')' stmt         { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new udf::if_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt tELSE stmt { $$ = new udf::if_else_node(LINE, $3, $5, $7); }

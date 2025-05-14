@@ -155,13 +155,6 @@ void udf::xml_writer::do_print_node(udf::print_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
-void udf::xml_writer::do_read_node(udf::read_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  openTag(node, lvl);
-  node/* ->argument() */->accept(this, lvl + 2);
-  closeTag(node, lvl);
-}
-
 //---------------------------------------------------------------------------
 
 // prof
@@ -251,6 +244,10 @@ void udf::xml_writer::do_function_declaration_node(udf::function_declaration_nod
 }
 
 void udf::xml_writer::do_input_node(udf::input_node * const node, int lvl) {
+  /* ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  node->accept(this, lvl + 2);
+  closeTag(node, lvl); */
 }
 
 void udf::xml_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
