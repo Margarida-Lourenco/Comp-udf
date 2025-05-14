@@ -254,3 +254,15 @@ void udf::type_checker::do_tensor_declaration_node(udf::tensor_declaration_node 
 void udf::type_checker::do_tensor_rank_node(udf::tensor_rank_node *const node, int lvl) {
   // EMPTY
 }
+
+void udf::type_checker::do_tensor_reshape_node(udf::tensor_reshape_node *const node, int lvl) {
+  // EMPTY
+}
+
+void udf::type_checker::do_tensor_contraction_node(udf::tensor_contraction_node *const node, int lvl) {
+  // EMPTY
+}
+
+void udf::type_checker::do_tensor_index_node(udf::tensor_index_node *const node, int lvl) {
+  // EMPTY
+}
