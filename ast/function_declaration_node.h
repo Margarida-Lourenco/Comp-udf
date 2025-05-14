@@ -2,7 +2,7 @@
 #include <string>
 #include <cdk/ast/typed_node.h>
 #include <cdk/ast/sequence_node.h>
-
+#include <cdk/types/functional_type.h>
 
 namespace udf {
 
@@ -16,9 +16,16 @@ namespace udf {
     cdk::sequence_node *_arguments;
 
   public:
-    function_declaration_node(int lineno, int qualifier, const std::string &identifier, cdk::sequence_node *arguments) :
+    function_declaration_node(int lineno, std::shared_ptr<cdk::basic_type> return_type, int qualifier, const std::string &identifier, cdk::sequence_node *arguments) :
         cdk::typed_node(lineno), _qualifier(qualifier), _identifier(identifier), _arguments(arguments) {
-      type(cdk::primitive_type::create(0, cdk::TYPE_VOID));
+        std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
+
+        for (size_t i = 0; i < arguments->size(); ++i) {
+          cdk::typed_node *arg = dynamic_cast<cdk::typed_node*>(arguments->node(i));
+          arg_types.push_back(arg->type());
+        }
+        
+        type(cdk::functional_type::create(arg_types, return_type));
     }
 
     function_declaration_node(int lineno, int qualifier, std::shared_ptr<cdk::basic_type> funType, const std::string &identifier,

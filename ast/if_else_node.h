@@ -12,9 +12,8 @@ namespace udf {
     cdk::basic_node *_thenblock, *_elseblock;
 
   public:
-    if_else_node(int lineno, cdk::expression_node *condition, cdk::basic_node *thenblock,
-                 cdk::basic_node *elseblock) :
-        cdk::basic_node(lineno), _condition(condition), _thenblock(thenblock), _elseblock(elseblock) {
+    if_else_node(int lineno, cdk::expression_node *condition, cdk::basic_node *thenblock, cdk::basic_node *elseblock) :
+      cdk::basic_node(lineno), _condition(condition), _thenblock(thenblock), _elseblock(elseblock) {
     }
 
     cdk::expression_node *condition() { return _condition; }

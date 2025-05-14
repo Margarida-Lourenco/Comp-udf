@@ -7,32 +7,38 @@
 namespace udf {
 
     /**
-     * Class for describing variable declarations nodes.
+     * Class for describing variable declaration nodes.
      */
-    class variable_declaration_node : public cdk::basic_node {
-      cdk::typed_node *_type;
-      cdk::variable_node *_identifier;
-      cdk::expression_node *_expression;
+    class variable_declaration_node : public cdk::typed_node {
+      int _qualifier;
+    std::string _identifier;
+    cdk::expression_node *_initializer;
 
-    public:
-        variable_declaration_node(int lineno, cdk::typed_node *type, cdk::variable_node *identifier, cdk::expression_node *expression) :
-          cdk::basic_node(lineno), _type(type), _identifier(identifier), _expression(expression) {}
+  public:
+    variable_declaration_node(int lineno, int qualifier, std::shared_ptr<cdk::basic_type> varType, const std::string &identifier,
+                              cdk::expression_node *initializer) :
+        cdk::typed_node(lineno), _qualifier(qualifier), _identifier(identifier), _initializer(initializer) {
+      type(varType);
+    }
 
-        cdk::typed_node *type() {
-          return _type;
-        }
+  public:
+    bool constant() {
+      return false; 
+    }
+    int qualifier() {
+      return _qualifier;
+    }
+    const std::string& identifier() const {
+      return _identifier;
+    }
+    cdk::expression_node* initializer() {
+      return _initializer;
+    }
 
-        cdk::variable_node *identifier() {
-          return _identifier;
-        }
+    void accept(basic_ast_visitor *sp, int level) {
+      sp->do_variable_declaration_node(this, level);
+    }
 
-        cdk::expression_node *expression() {
-          return _expression;
-        }
-
-        void accept(basic_ast_visitor *sp, int level) {
-          sp->do_variable_declaration_node(this, level);
-        }
-    };
+  };
 
 } // udf

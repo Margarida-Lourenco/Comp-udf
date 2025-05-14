@@ -166,8 +166,8 @@ void udf::type_checker::do_evaluation_node(udf::evaluation_node *const node, int
 }
 
 void udf::type_checker::do_print_node(udf::print_node *const node, int lvl) {
-  node->argument()->accept(this, lvl + 2);
-}
+  //node->argument()->accept(this, lvl + 2);
+} 
 
 //---------------------------------------------------------------------------
 
@@ -211,14 +211,6 @@ void udf::type_checker::do_break_node(udf::break_node *const node, int lvl) {
   // TODO: implement this
 }
 
-void udf::type_checker::do_write_node(udf::write_node *const node, int lvl) {
-  // TODO: implement this
-}
-
-void udf::type_checker::do_writeln_node(udf::writeln_node *const node, int lvl) {
-  // TODO: implement this
-}
-
 void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_node *const node, int lvl) {}
 
 void udf::type_checker::do_block_node(udf::block_node *const node, int lvl) {}
@@ -248,4 +240,10 @@ void udf::type_checker::do_sizeof_node(udf::sizeof_node *const node, int lvl) {
 }
 
 void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_tensor_declaration_node(udf::tensor_declaration_node *const node, int lvl) {
 }

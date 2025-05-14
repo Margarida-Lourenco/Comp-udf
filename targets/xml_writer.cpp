@@ -147,11 +147,11 @@ void udf::xml_writer::do_evaluation_node(udf::evaluation_node * const node, int 
 }
 
 void udf::xml_writer::do_print_node(udf::print_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  /*ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->argument()->accept(this, lvl + 2);
-  closeTag(node, lvl);
-}
+  closeTag(node, lvl);*/
+} 
 
 //---------------------------------------------------------------------------
 
@@ -226,14 +226,6 @@ void udf::xml_writer::do_return_node(udf::return_node * const node, int lvl) {
   // TODO: implement this
 }
 
-void udf::xml_writer::do_writeln_node(udf::writeln_node * const node, int lvl) {
-  // TODO: implement this
-}
-
-void udf::xml_writer::do_write_node(udf::write_node * const node, int lvl) {
-  // TODO: implement this
-}
-
 void udf::xml_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
 }
 
@@ -265,5 +257,12 @@ void udf::xml_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
 }
 
 void udf::xml_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_tensor_declaration_node(udf::tensor_declaration_node * const node, int lvl) {
+  // EMPTY
 }
 
