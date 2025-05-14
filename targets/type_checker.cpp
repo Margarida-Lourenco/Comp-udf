@@ -239,8 +239,18 @@ void udf::type_checker::do_sizeof_node(udf::sizeof_node *const node, int lvl) {
 void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, int lvl) {
 }
 
-/* void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {
+void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {
 }
 
+void udf::type_checker::do_tensor_dim_node(udf::tensor_dim_node *const node, int lvl) {
+  // EMPTY
+}
+void udf::type_checker::do_tensor_capacity_node(udf::tensor_capacity_node *const node, int lvl) {
+  // EMPTY
+}
 void udf::type_checker::do_tensor_declaration_node(udf::tensor_declaration_node *const node, int lvl) {
-} */
+  // EMPTY
+}
+void udf::type_checker::do_tensor_rank_node(udf::tensor_rank_node *const node, int lvl) {
+  // EMPTY
+}
