@@ -173,7 +173,7 @@ void udf::type_checker::do_print_node(udf::print_node *const node, int lvl) {
 
 void udf::type_checker::do_read_node(udf::read_node *const node, int lvl) {
   try {
-    node->argument()->accept(this, lvl);
+    node/* ->argument() */->accept(this, lvl);
   } catch (const std::string &id) {
     throw "undeclared variable '" + id + "'";
   }
@@ -181,8 +181,10 @@ void udf::type_checker::do_read_node(udf::read_node *const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
-void udf::type_checker::do_while_node(udf::while_node *const node, int lvl) {
+void udf::type_checker::do_for_node(udf::for_node *const node, int lvl) {
+  node->init()->accept(this, lvl + 4);
   node->condition()->accept(this, lvl + 4);
+  node->increment()->accept(this, lvl + 4);
 }
 
 //---------------------------------------------------------------------------
@@ -193,4 +195,57 @@ void udf::type_checker::do_if_node(udf::if_node *const node, int lvl) {
 
 void udf::type_checker::do_if_else_node(udf::if_else_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
+}
+
+//---------------------------------------------------------------------------
+
+void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::type_checker::do_continue_node(udf::continue_node *const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::type_checker::do_break_node(udf::break_node *const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::type_checker::do_write_node(udf::write_node *const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::type_checker::do_writeln_node(udf::writeln_node *const node, int lvl) {
+  // TODO: implement this
+}
+
+void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_node *const node, int lvl) {}
+
+void udf::type_checker::do_block_node(udf::block_node *const node, int lvl) {}
+
+void udf::type_checker::do_nullptr_node(udf::nullptr_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_function_call_node(udf::function_call_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_address_node(udf::address_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_index_node(udf::index_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_function_definition_node(udf::function_definition_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_function_declaration_node(udf::function_declaration_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_input_node(udf::input_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_sizeof_node(udf::sizeof_node *const node, int lvl) {
+}
+
+void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, int lvl) {
 }
