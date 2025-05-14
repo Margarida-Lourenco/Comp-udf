@@ -27,11 +27,6 @@
 "else"                 return tELSE; 
 "print"                return tPRINT; 
 "read"                 return tREAD;
-"return"               return tRETURN;
-"write"                return tWRITE;
-"writeln"              return tWRITELN;
-"break"                return tBREAK;
-"continue"             return tCONTINUE;
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
 

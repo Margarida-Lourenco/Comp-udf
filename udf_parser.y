@@ -34,8 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tIF tPRINT tREAD tRETURN tWRITE tWRITELN tBEGIN tEND
-%token tFOR tBREAK tCONTINUE
+%token tFOR tIF tPRINT tREAD tBEGIN tEND
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -47,7 +46,7 @@
 %nonassoc tUNARY
 
 %type <node> stmt program
-%type <sequence> stmts exprs
+%type <sequence> stmts
 %type <expression> expr
 %type <lvalue> lval
 
@@ -66,19 +65,11 @@ stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }
 stmt : expr ';'                         { $$ = new udf::evaluation_node(LINE, $1); }
      | tPRINT expr ';'                  { $$ = new udf::print_node(LINE, $2); }
      | tREAD                            { $$ = new udf::read_node(LINE); }
-     | tRETURN expr                     { $$ = new udf::return_node(LINE, $2); }
      | tFOR '(' expr ';' expr ';' expr ')' stmt         { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
-     | tBREAK                           { $$ = new udf::break_node(LINE); }
-     | tWRITE exprs                     {$$ = new udf::write_node(LINE, $2);}
-     | tWRITELN exprs                   {$$ = new udf::write_node(LINE, $2);}
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new udf::if_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt tELSE stmt { $$ = new udf::if_else_node(LINE, $3, $5, $7); }
      | '{' stmts '}'                    { $$ = $2; }
      ;
-
-exprs : expr       { $$ = new cdk::sequence_node(LINE, $1); }
-      | exprs expr { $$ = new cdk::sequence_node(LINE, $2, $1); }
-      ;
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
@@ -104,3 +95,4 @@ lval : tIDENTIFIER             { $$ = new cdk::variable_node(LINE, $1); }
      ;
 
 %%
+
