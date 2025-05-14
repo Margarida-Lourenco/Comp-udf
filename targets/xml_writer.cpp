@@ -259,10 +259,10 @@ void udf::xml_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
 void udf::xml_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
 }
 
-void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+/* void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
 }
 
 void udf::xml_writer::do_tensor_declaration_node(udf::tensor_declaration_node * const node, int lvl) {
   // EMPTY
 }
-
+ */
