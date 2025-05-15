@@ -9,8 +9,8 @@ namespace udf {
     /**
      * Class for describing variable declaration nodes.
      */
-    class variable_declaration_node : public cdk::typed_node {
-      int _qualifier;
+  class variable_declaration_node : public cdk::typed_node {
+    int _qualifier;
     std::string _identifier;
     cdk::expression_node *_initializer;
 
@@ -21,16 +21,19 @@ namespace udf {
       type(varType);
     }
 
-  public:
+  
     bool constant() {
       return false; 
     }
+
     int qualifier() {
       return _qualifier;
     }
+
     const std::string& identifier() const {
       return _identifier;
     }
+
     cdk::expression_node* initializer() {
       return _initializer;
     }

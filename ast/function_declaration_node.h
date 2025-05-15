@@ -33,17 +33,19 @@ namespace udf {
         cdk::typed_node(lineno), _qualifier(qualifier), _identifier(identifier), _arguments(arguments) {
       type(funType);
     }
-
-  public:
+    
     int qualifier() {
       return _qualifier;
     }
-    const std::string& identifier() const {
+
+    const std::string& identifier() {
       return _identifier;
     }
+
     cdk::typed_node* argument(size_t ax) {
       return dynamic_cast<cdk::typed_node*>(_arguments->node(ax));
     }
+    
     cdk::sequence_node* arguments() {
       return _arguments;
     }

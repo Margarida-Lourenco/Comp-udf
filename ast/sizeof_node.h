@@ -14,14 +14,14 @@ namespace udf {
             cdk::expression_node(lineno), _expression(expression) {
         }
 
-    public:
+    
         cdk::expression_node* expression() {
-        return _expression;
+            return _expression;
         }
 
-    public:
+    
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_sizeof_node(this, level);
+            sp->do_sizeof_node(this, level);
         }
 
     };

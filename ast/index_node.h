@@ -13,17 +13,16 @@ namespace udf {
             cdk::lvalue_node(lineno), _base(base), _index(index) {
         }
 
-    public:
         cdk::expression_node* base() {
-        return _base;
-        }
-        cdk::expression_node* index() {
-        return _index;
+            return _base;
         }
 
-    public:
+        cdk::expression_node* index() {
+            return _index;
+        }
+   
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_index_node(this, level);
+            sp->do_index_node(this, level);
         }
 
     };

@@ -15,9 +15,13 @@ namespace udf {
         cdk::basic_node(lineno), _statements(statements) {
     }
 
-    cdk::basic_node *statements() { return _statements; }
+    cdk::basic_node *statements() { 
+      return _statements; 
+    }
 
-    void accept(basic_ast_visitor *sp, int level) { sp->do_program_node(this, level); }
+    void accept(basic_ast_visitor *sp, int level) { 
+      sp->do_program_node(this, level); 
+    }
 
   };
 

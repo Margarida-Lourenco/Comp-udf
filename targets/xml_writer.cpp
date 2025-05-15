@@ -256,10 +256,29 @@ void udf::xml_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
 void udf::xml_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
 }
 
-/* void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
 }
 
-void udf::xml_writer::do_tensor_declaration_node(udf::tensor_declaration_node * const node, int lvl) {
+void udf::xml_writer::do_tensor_dim_node(udf::tensor_dim_node * const node, int lvl) {
   // EMPTY
 }
- */
+
+void udf::xml_writer::do_tensor_dims_node(udf::tensor_dims_node * const node, int lvl) {
+  // EMPTY
+}
+
+void udf::xml_writer::do_tensor_capacity_node(udf::tensor_capacity_node * const node, int lvl) {
+  // EMPTY
+}
+
+void udf::xml_writer::do_tensor_rank_node(udf::tensor_rank_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_tensor_reshape_node(udf::tensor_reshape_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_tensor_contraction_node(udf::tensor_contraction_node * const node, int lvl) {
+}
+
+void udf::xml_writer::do_tensor_index_node(udf::tensor_index_node * const node, int lvl) {
+}

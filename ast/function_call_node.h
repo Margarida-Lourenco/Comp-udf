@@ -12,35 +12,29 @@ namespace udf {
       cdk::sequence_node *_args;
 
     public:
-
-        /* 
-        * Constructors 
-        */
-
-        // function calls without arguments
-        function_call_node(int lineno, const std::string &identifier) :
-          cdk::expression_node(lineno), _identifier(identifier), _args(new cdk::sequence_node(lineno)) {}
-
-        // calls with arguments
-        function_call_node(int lineno, std::string &identifier, cdk::sequence_node *args) :
-          cdk::expression_node(lineno), _identifier(identifier), _args(args) {}
+      function_call_node(int lineno, const std::string &identifier) :
+        cdk::expression_node(lineno), _identifier(identifier), _args(new cdk::sequence_node(lineno)) {}
 
 
-        const std::string& identifier() {
-          return _identifier;
-        }
+      function_call_node(int lineno, std::string &identifier, cdk::sequence_node *args) :
+        cdk::expression_node(lineno), _identifier(identifier), _args(args) {}
 
-        cdk::sequence_node* args() {
-          return _args;
-        }
 
-        cdk::expression_node *argument(size_t ix) {
-          return dynamic_cast<cdk::expression_node*>(_args->node(ix));
-        }
+      const std::string& identifier() {
+        return _identifier;
+      }
 
-        void accept(basic_ast_visitor *sp, int level) {
-          sp->do_function_call_node(this, level);
-        }
+      cdk::sequence_node* args() {
+        return _args;
+      }
+
+      cdk::expression_node *argument(size_t ix) {
+        return dynamic_cast<cdk::expression_node*>(_args->node(ix));
+      }
+
+      void accept(basic_ast_visitor *sp, int level) {
+        sp->do_function_call_node(this, level);
+      }
     };
 
 } // udf

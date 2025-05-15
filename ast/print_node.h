@@ -16,7 +16,7 @@ namespace udf {
         cdk::basic_node(lineno), _arguments(arguments), _newline(newline) {
     }
 
-  public:
+  
     cdk::sequence_node* arguments() {
       return _arguments;
     }
