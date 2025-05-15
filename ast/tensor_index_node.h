@@ -22,11 +22,11 @@ namespace udf {
         }
 
         std::vector<int> &indices() {
-        return _indices;
+            return _indices;
         }
 
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_tensor_index_node(this, level);
+            sp->do_tensor_index_node(this, level);
         }
     };
 

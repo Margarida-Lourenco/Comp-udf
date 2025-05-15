@@ -25,7 +25,7 @@ namespace udf {
         }
 
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_tensor_contraction_node(this, level);
+            sp->do_tensor_contraction_node(this, level);
         }
     };
 

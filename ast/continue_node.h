@@ -8,7 +8,7 @@ namespace udf {
      */
 
     class continue_node: public cdk::basic_node {
-    int _level;
+        int _level;
 
     public:
         continue_node(int lineno, int level = 1) :
@@ -16,11 +16,11 @@ namespace udf {
         }
 
         int level() const {
-        return _level;
+            return _level;
         }
 
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_continue_node(this, level);
+            sp->do_continue_node(this, level);
         }
 
     };

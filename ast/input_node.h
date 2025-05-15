@@ -8,6 +8,7 @@ namespace udf {
     */
 
     class input_node: public cdk::expression_node {
+
     public:
         input_node(int lineno) :
             cdk::expression_node(lineno) {
@@ -15,7 +16,7 @@ namespace udf {
 
     
         void accept(basic_ast_visitor *sp, int level) {
-        sp->do_input_node(this, level);
+            sp->do_input_node(this, level);
         }
 
     };

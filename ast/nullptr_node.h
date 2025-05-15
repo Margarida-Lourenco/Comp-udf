@@ -13,7 +13,9 @@ namespace udf {
     nullptr_node(int lineno) :
       cdk::expression_node(lineno) {}
 
-    void accept(basic_ast_visitor *sp, int level) { sp->do_nullptr_node(this, level); }
+    void accept(basic_ast_visitor *sp, int level) { 
+      sp->do_nullptr_node(this, level); 
+    }
 
   };
 

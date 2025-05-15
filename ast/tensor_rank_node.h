@@ -5,6 +5,7 @@
 namespace udf {
 
     class tensor_rank_node: public cdk::expression_node {
+        
     public:
         tensor_rank_node(int lineno) :
             cdk::expression_node(lineno) {

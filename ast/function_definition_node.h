@@ -10,7 +10,6 @@ namespace udf {
     /**
      * Class for describing function definition nodes.
      */
-
      
   class function_definition_node: public cdk::typed_node {
     int _qualifier;
@@ -42,15 +41,19 @@ namespace udf {
     int qualifier() {
       return _qualifier;
     }
+
     const std::string& identifier() const {
       return _identifier;
     }
+
     cdk::sequence_node* arguments() {
       return _arguments;
     }
+
     cdk::typed_node* argument(size_t ax) {
       return dynamic_cast<cdk::typed_node*>(_arguments->node(ax));
     }
+    
     udf::block_node* block() {
       return _block;
     }
