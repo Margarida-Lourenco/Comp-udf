@@ -10,7 +10,7 @@ namespace udf {
         cdk::expression_node *_value;
 
     public:
-        return_node(int lineno, cdk::expression_node *value) :
+        return_node(int lineno, cdk::expression_node *value = nullptr) :
             cdk::basic_node(lineno), _value(value) {
         }
 
