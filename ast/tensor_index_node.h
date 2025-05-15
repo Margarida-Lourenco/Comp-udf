@@ -6,23 +6,23 @@
 namespace udf {
 
     /**
-    * Class for describing tensor indexing expressions.
+    * Class for describing tensor index expressions.
     */
     class tensor_index_node : public cdk::lvalue_node {
-        udf::tensor_node *_tensor;
-        std::vector<int> _indices;
+        cdk::expression_node *_base;
+        std::vector<int> _indexes;
 
     public:
-        tensor_index_node(int lineno, udf::tensor_node *tensor, std::vector<int> &indices) :
-            cdk::lvalue_node(lineno), _tensor(tensor), _indices(indices) {
+        tensor_index_node(int lineno, cdk::expression_node *base, std::vector<int> &indices) :
+            cdk::lvalue_node(lineno), _base(base), _indexes(indices) {
         }
 
-        udf::tensor_node *tensor() {
-            return _tensor;
+        cdk::expression_node *base() {
+            return _base;
         }
 
-        std::vector<int> &indices() {
-            return _indices;
+        std::vector<int> &indexes() {
+            return _indexes;
         }
 
         void accept(basic_ast_visitor *sp, int level) {
