@@ -10,7 +10,7 @@ namespace udf {
             cdk::unary_operation_node(lineno, argument) {
         }
 
-    public:
+    
         void accept(basic_ast_visitor *sp, int level) {
         sp->do_stack_alloc_node(this, level);
         }

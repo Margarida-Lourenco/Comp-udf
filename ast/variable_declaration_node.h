@@ -21,7 +21,7 @@ namespace udf {
       type(varType);
     }
 
-  public:
+  
     bool constant() {
       return false; 
     }

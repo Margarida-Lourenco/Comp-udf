@@ -15,7 +15,6 @@ namespace udf {
             cdk::basic_node(lineno), _level(level) {
         }
 
-    public:
         int level() const {
         return _level;
         }

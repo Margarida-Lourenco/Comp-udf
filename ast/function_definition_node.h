@@ -38,7 +38,7 @@ namespace udf {
       type(funType);
     }
 
-  public:
+  
     int qualifier() {
       return _qualifier;
     }

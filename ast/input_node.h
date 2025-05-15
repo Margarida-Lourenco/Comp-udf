@@ -13,7 +13,7 @@ namespace udf {
             cdk::expression_node(lineno) {
         }
 
-    public:
+    
         void accept(basic_ast_visitor *sp, int level) {
         sp->do_input_node(this, level);
         }
