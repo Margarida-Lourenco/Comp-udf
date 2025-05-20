@@ -9,7 +9,7 @@ namespace udf {
     class break_node: public cdk::basic_node {
 
     public:
-        break_node(int lineno, int level = 1) :
+        break_node(int lineno) :
             cdk::basic_node(lineno) {
         }
 

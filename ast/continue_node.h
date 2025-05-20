@@ -10,7 +10,7 @@ namespace udf {
     class continue_node: public cdk::basic_node {
 
     public:
-        continue_node(int lineno, int level = 1) :
+        continue_node(int lineno) :
             cdk::basic_node(lineno) {
         }
 
