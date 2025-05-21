@@ -8,14 +8,14 @@ namespace udf {
      * Class for describing reshape nodes.
      */
     class tensor_reshape_node : public cdk::basic_node {
-        udf::tensor_node *_tensor;              
+        cdk::expression_node *_tensor;              
         std::vector<int> _new_dims; 
 
     public:
-        tensor_reshape_node(int lineno, udf::tensor_node *tensor, std::vector<int> new_dims) :
+        tensor_reshape_node(int lineno, cdk::expression_node *tensor, std::vector<int> new_dims) :
             cdk::basic_node(lineno), _tensor(tensor), _new_dims(new_dims) {}
 
-        udf::tensor_node *tensor(){
+        cdk::expression_node *tensor(){
             return _tensor;
         }
 
