@@ -10,18 +10,18 @@ namespace udf {
     */
     class tensor_index_node : public cdk::lvalue_node {
         cdk::expression_node *_base;
-        std::vector<int> _indexes;
+        cdk::sequence_node *_indexes;
 
     public:
-        tensor_index_node(int lineno, cdk::expression_node *base, std::vector<int> &indices) :
-            cdk::lvalue_node(lineno), _base(base), _indexes(indices) {
+        tensor_index_node(int lineno, cdk::expression_node *base, cdk::sequence_node *indexes) :
+            cdk::lvalue_node(lineno), _base(base), _indexes(indexes) {
         }
 
         cdk::expression_node *base() {
             return _base;
         }
 
-        std::vector<int> &indexes() {
+        cdk::sequence_node *indexes() {
             return _indexes;
         }
 

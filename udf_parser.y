@@ -55,7 +55,7 @@
 %}
 %%
 
-program : tBEGIN stmts tEND { compiler->ast(new udf::program_node(LINE, $2)); }
+program : tBEGIN stmts tEND { compiler->ast(new cdk::sequence_node(LINE, $2)); }
         ;
 
 stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }

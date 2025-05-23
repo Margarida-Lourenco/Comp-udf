@@ -4,19 +4,14 @@
 
 namespace udf {
 
-    class tensor_node: public cdk::basic_node {
-        std::vector<int> *_dimensions;
-        std::vector<cdk::expression_node*> _values;
+    class tensor_node: public cdk::expression_node {
+        cdk::sequence_node *_values;
     
     public:
-        tensor_node(int lineno, std::vector<int> *dimensions, std::vector<cdk::expression_node*> values) :
-            cdk::basic_node(lineno), _dimensions(dimensions), _values(values) {}
+        tensor_node(int lineno, cdk::sequence_node *values) :
+            cdk::expression_node(lineno), _values(values) {}
 
-        std::vector<int> *dimensions() {
-            return _dimensions;
-        }
-        
-        std::vector<cdk::expression_node*> values() {
+        cdk::sequence_node* values() {
             return _values;
         }
 

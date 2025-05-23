@@ -4,21 +4,16 @@
 
 namespace udf {
 
-    class tensor_dims_node: public cdk::expression_node {
-        cdk::expression_node *_base;
-        int _index;
+    class tensor_dims_node: public cdk::expression_node {  // should it be an unary expression node?
+        cdk::expression_node *_left;
 
     public:
-        tensor_dims_node(int lineno, cdk::expression_node *base, int index) :
-            cdk::expression_node(lineno), _base(base), _index(index){ 
+        tensor_dims_node(int lineno, cdk::expression_node *left) :
+            cdk::expression_node(lineno), _left(left){ 
         }
 
-        cdk::expression_node *base() {
-            return _base;
-        }
-        
-        int index() {
-            return _index;
+        cdk::expression_node *left() {
+            return _left;
         }
 
         void accept(basic_ast_visitor *sp, int level) {
