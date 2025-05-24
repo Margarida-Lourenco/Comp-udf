@@ -32,12 +32,20 @@
   cdk::lvalue_node     *lvalue;
 };
 
+%token tTYPE_AUTO tTYPE_INT tTYPE_REAL tTYPE_STRING tTYPE_POINTER tTYPE_TENSOR
+%token tINPUT tBEGIN tEND
+%token tPUBLIC tFORWARD
+%token tIF tELIF tELSE
+%token tFOR tBREAK tCONTINUE
+%token tSIZEOF tOBJECTS
+%token tRETURN tWRITE tWRITELN
+
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tFOR tIF tWRITE tWRITELN tINPUT tBEGIN tEND
+%token<expression> tNULLPTR
 
 %nonassoc tIFX
-%nonassoc tELSE
+%nonassoc tELIF tELSE
 
 %right '='
 %left tGE tLE tEQ tNE '>' '<'
@@ -74,6 +82,7 @@ stmt : expr ';'                         { $$ = new udf::evaluation_node(LINE, $1
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
+     | tNULLPTR              { $$ = new udf::nullptr_node(LINE); }
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
      | expr '+' expr         { $$ = new cdk::add_node(LINE, $1, $3); }
