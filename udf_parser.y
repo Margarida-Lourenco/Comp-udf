@@ -36,7 +36,7 @@
   udf::block_node      *block;      /* block nodes */
 };
 
-%token tTYPE_AUTO tTYPE_INT tTYPE_REAL tTYPE_STRING tTYPE_POINTER tTYPE_TENSOR
+%token tTYPE_AUTO tTYPE_INT tTYPE_REAL tTYPE_STRING tTYPE_POINTER tTYPE_TENSOR tTYPE_VOID
 %token tINPUT 
 %token tPUBLIC tPRIVATE tFORWARD
 %token tIF tELIF tELSE
@@ -58,20 +58,21 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program
-%type <node> declaration vardec  
-%type <sequence> stmts exprs declarations  
+%type <node> stmt program return
+%type <node> declaration vardec fundef fundec argdec
+%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs
 %type <expression> expr opt_initializer integer
 %type <dimensions> dims
 %type <lvalue> lval
-%type <type> data_type 
+%type <type> data_type void_type
+%type <block> block
 
 %{
 //-- The rules below will be included in yyparse, the main parsing function.
 %}
 %%
 
-program   :  declarations stmts { compiler->ast(new cdk::sequence_node(LINE, $1)); }  /*just for a quick check purpose, erase stmts later */
+program   :  declarations  { compiler->ast(new cdk::sequence_node(LINE, $1)); } 
           ;
 
 data_type : tTYPE_STRING                     { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING);  }
@@ -80,6 +81,9 @@ data_type : tTYPE_STRING                     { $$ = cdk::primitive_type::create(
           | tTYPE_TENSOR  '<' dims '>'       { $$ = cdk::tensor_type::create(*$3);} 
           | tTYPE_POINTER '<' data_type '>'  { $$ = cdk::reference_type::create(4, $3); }
           | tTYPE_POINTER '<' tTYPE_AUTO '>' { $$ = cdk::reference_type::create(4, nullptr); }
+          ;
+
+void_type : tTYPE_VOID { $$ = cdk::primitive_type::create(0, cdk::TYPE_VOID); }
           ;
 
 dims : integer                              { $$ = new std::vector<size_t>({(size_t)$1}); }
@@ -95,7 +99,17 @@ declarations   : declaration              { $$ = new cdk::sequence_node(LINE, $1
                ;
 
 declaration    : vardec ';' { $$ = $1; }
+               | fundef     { $$ = $1; }
+               | fundec     { $$ = $1; }
                ;
+
+opt_vardecs    : /* empty */   { $$ = new cdk::sequence_node(LINE); }
+               | vardecs       { $$ = $1; }
+               ;
+
+vardecs   : vardec ';'          { $$ = new cdk::sequence_node(LINE, $1);     }
+          | vardecs vardec ';'  { $$ = new cdk::sequence_node(LINE, $2, $1); }
+          ;
 
 vardec    : tFORWARD data_type  tIDENTIFIER                  { $$ = new udf::variable_declaration_node(LINE, tPUBLIC,  $2, *$3, nullptr); }
           | tPUBLIC  data_type  tIDENTIFIER  opt_initializer { $$ = new udf::variable_declaration_node(LINE, tPUBLIC,  $2, *$3, $4); }
@@ -103,19 +117,60 @@ vardec    : tFORWARD data_type  tIDENTIFIER                  { $$ = new udf::var
           | tPUBLIC  tTYPE_AUTO tIDENTIFIER '=' expr         { $$ = new udf::variable_declaration_node(LINE, tPUBLIC,  nullptr, *$3, $5); }
           |          tTYPE_AUTO tIDENTIFIER '=' expr         { $$ = new udf::variable_declaration_node(LINE, tPRIVATE,  nullptr, *$2, $4); }
           ;  
+             
+fundec   :          data_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPRIVATE, $1, *$2, $4); }
+         | tFORWARD data_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  $2, *$3, $5); }
+         | tPUBLIC  data_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  $2, *$3, $5); }
+         |          tTYPE_AUTO tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPRIVATE, nullptr, *$2, $4); }
+         | tFORWARD tTYPE_AUTO tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  nullptr, *$3, $5); }
+         | tPUBLIC  tTYPE_AUTO tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  nullptr, *$3, $5); }
+         |          void_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPRIVATE, $1, *$2, $4); }
+         | tFORWARD void_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  $2, *$3, $5); }
+         | tPUBLIC  void_type  tIDENTIFIER '(' argdecs ')' { $$ = new udf::function_declaration_node(LINE, tPUBLIC,  $2, *$3, $5); }
+         ;
+
+fundef   :         data_type  tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPRIVATE, $1, *$2, $4, $6); }
+         | tPUBLIC data_type  tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPUBLIC,  $2, *$3, $5, $7); }
+         |         tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPRIVATE, nullptr, *$2, $4, $6); }
+         | tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPUBLIC,  nullptr, *$3, $5, $7); }
+         |         void_type  tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPRIVATE, $1, *$2, $4, $6); }
+         | tPUBLIC void_type  tIDENTIFIER '(' argdecs ')' block { $$ = new udf::function_definition_node(LINE, tPUBLIC,  $2, *$3, $5, $7); }
+         ;
+
+argdecs  : /* empty */         { $$ = new cdk::sequence_node(LINE);  }
+         | argdec              { $$ = new cdk::sequence_node(LINE, $1);     }
+         | argdecs ',' argdec  { $$ = new cdk::sequence_node(LINE, $3, $1); }
+         ;
+
+argdec   : data_type tIDENTIFIER { $$ = new udf::variable_declaration_node(LINE, tPRIVATE, $1, *$2, nullptr); }
+         ;
+
+block    : '{' opt_vardecs opt_stmts '}' { $$ = new udf::block_node(LINE, $2, $3); }
+         ;
+
+opt_stmts : /* empty */ { $$ = new cdk::sequence_node(LINE); }
+          | stmts       { $$ = $1; }
+          ;
 
 stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }
       | stmts stmt { $$ = new cdk::sequence_node(LINE, $2, $1); }
       ;
 
 stmt : expr ';'                                     { $$ = new udf::evaluation_node(LINE, $1); }
+     | tBREAK                                       { $$ = new udf::break_node(LINE); }
+     | tCONTINUE                                    { $$ = new udf::continue_node(LINE); }
+     | return                                       { $$ = $1; } 
      | tWRITE   exprs ';'                           { $$ = new udf::print_node(LINE, $2, false); }
      | tWRITELN exprs ';'                           { $$ = new udf::print_node(LINE, $2, true); }
      | tFOR '(' exprs ';' exprs ';' exprs ')' stmt  { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
      | tIF '(' expr ')' stmt %prec tIFX             { $$ = new udf::if_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt tELSE stmt             { $$ = new udf::if_else_node(LINE, $3, $5, $7); }
-     | '{' stmts '}'                                { $$ = $2; }
+     | block                                        { $$ = $1; }
      ;
+
+return    : tRETURN             ';' { $$ = new udf::return_node(LINE, nullptr); }
+          | tRETURN expr        ';' { $$ = new udf::return_node(LINE, $2); }
+          ;
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
