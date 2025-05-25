@@ -92,10 +92,6 @@
 "write"                return tWRITE; 
 "writeln"              return tWRITELN;
 
- /*begin e end tem de ser removidos*/
-
-"begin"                return tBEGIN; 
-"end"                  return tEND; 
 
 
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
