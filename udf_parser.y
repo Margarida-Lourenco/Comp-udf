@@ -72,7 +72,7 @@
 %}
 %%
 
-program   :  declarations  { compiler->ast(new cdk::sequence_node(LINE, $1)); } 
+program   :  declarations  { compiler->ast($$ = $1); } 
           ;
 
 data_type : tTYPE_STRING                     { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING);  }

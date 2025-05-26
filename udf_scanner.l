@@ -3,15 +3,18 @@
 %{ 
 // make relevant includes before including the parser's tab file
 #include <string>
+#include <sstream>
 #include <cdk/ast/sequence_node.h>
 #include <cdk/ast/expression_node.h>
 #include <cdk/ast/lvalue_node.h>
 #include "udf_parser.tab.h"
 
+static std::ostringstream strlit;
+
 // don't change this
 #define yyerror LexerError
 %}
-%x X_STRING X_COMMENT
+%x X_STRING X_COMMENT X_HEX_INT X_BACKSLASH
 %%
   yydebug=1; set_debug(1);
 
@@ -21,9 +24,10 @@
 
 "//".*$                /* match the whole line (it is ignored) */
 
-"/*"                   yy_push_state(X_COMMENT);
+"/*"                   yy_push_state(X_COMMENT); 
+<X_COMMENT>"/*"        yy_push_state(X_COMMENT);
 <X_COMMENT>"*/"        yy_pop_state();
-<X_COMMENT>.|"\n"      ;  /* ignore inside comments */
+<X_COMMENT>.|"\n"      ;
 
   /* ====================================================================== */
   /* ====[                     Tipos de dados                         ]==== */
@@ -34,7 +38,8 @@
 "real"                   return tTYPE_REAL;
 "string"                 return tTYPE_STRING;
 "ptr"                    return tTYPE_POINTER;
-"tensor"                 return tTYPE_TENSOR;  
+"tensor"                 return tTYPE_TENSOR;
+"void"                   return tTYPE_VOID;  
 
   /* ====================================================================== */
   /* ====[                     Operadores de expressões               ]==== */
@@ -68,7 +73,7 @@
   /* ====[                     3 - Instrução de continuação           ]==== */
   /* ====================================================================== */
 
-"for"                  return tFOR;
+"for"                   return tFOR;
 "break"                 return tBREAK;
 "continue"              return tCONTINUE;
 
@@ -92,21 +97,62 @@
 "write"                return tWRITE; 
 "writeln"              return tWRITELN;
 
-
+  /* ====================================================================== */
+  /* ====[                     IDENTIFICADORES (nomes)                ]==== */
+  /* ====================================================================== */
 
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
 
-\'                     yy_push_state(X_STRING); yylval.s = new std::string("");
-<X_STRING>\'           yy_pop_state(); return tSTRING;
-<X_STRING>\\\'         *yylval.s += yytext + 1;
-<X_STRING>.            *yylval.s += yytext;
-<X_STRING>\n           yyerror("newline in string");
+  /* ====================================================================== */
+  /* ====[                     INTEIROS                               ]==== */
+  /* ====[                     1 - Decimal                            ]==== */
+  /* ====[                     2 - Hexadecimal                        ]==== */
+  /* ====================================================================== */
 
 [0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
 
-[-()<>=+*/%;{}.]       return *yytext;
+"0x"                   yy_push_state(X_HEX_INT);
+<X_HEX_INT>[[:xdigit:]]+      { yylval.i = strtoul(yytext, NULL, 16); yy_pop_state(); return tINTEGER; }
+<X_HEX_INT>.|\n               std::cerr << "WARNING: line " << lineno() << ": bad hexadecimal data!" << std::endl; exit(1);
 
-[ \t\n]+               ; /* ignore whitespace */
+  /* ====================================================================== */
+  /* ====[                     REAIS                                  ]==== */
+  /* ====================================================================== */
+
+([0-9]*\.[0-9]+|[0-9]+\.[0-9]*)([eE][-+]?[0-9]+)? { yylval.d = strtod(yytext, NULL); return tREAL; }
+
+  /* ====================================================================== */
+  /* ====[              Cadeias de Caracteres                         ]==== */
+  /* ====================================================================== */
+
+"\""                           yy_push_state(X_STRING);
+<X_STRING>\\                   yy_push_state(X_BACKSLASH);
+<X_STRING>"\""                 {
+                                 yylval.s = new std::string(strlit.str());
+                                 strlit.str("");
+                                 yy_pop_state();
+                                 return tSTRING;
+                               }
+<X_STRING>.                    strlit << *yytext;
+
+<X_BACKSLASH>n                 strlit << '\n'; yy_pop_state();
+<X_BACKSLASH>r                 strlit << '\r'; yy_pop_state();
+<X_BACKSLASH>t                 strlit << '\t'; yy_pop_state();
+<X_BACKSLASH>\\                strlit << '\\'; yy_pop_state();
+
+<X_BACKSLASH>[[:xdigit:]]{1,2} {
+                                 strlit << (char)(unsigned char)strtoul(yytext, NULL, 16);
+                                 yy_pop_state();
+                               }
+<X_BACKSLASH>.                 strlit << *yytext; yy_pop_state();
+
+  /* ====================================================================== */
+  /* ====[                    (other characters)                      ]==== */
+  /* ====================================================================== */
+
+[-()<>=+*/%;{}.]       return *yytext;  /*ask teacher about this*/
+
+[[:space:]]         /* ignore remaining white space inside the program */
 
 .                      yyerror("Unknown character");
 
