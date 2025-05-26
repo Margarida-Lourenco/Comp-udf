@@ -53,14 +53,16 @@
 %nonassoc tELIF tELSE
 
 %right '='
+%left tOR
+%left tAND
 %left tGE tLE tEQ tNE '>' '<'
 %left '+' '-'
 %left '*' '/' '%'
 %nonassoc tUNARY
 
 %type <node> stmt program return
-%type <node> declaration vardec fundef fundec argdec
-%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs
+%type <node> declaration vardec fundef fundec argdec forvar iffalse
+%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit
 %type <expression> expr opt_initializer integer
 %type <dimensions> dims
 %type <lvalue> lval
@@ -156,24 +158,45 @@ stmts : stmt       { $$ = new cdk::sequence_node(LINE, $1); }
       | stmts stmt { $$ = new cdk::sequence_node(LINE, $2, $1); }
       ;
 
-stmt : expr ';'                                     { $$ = new udf::evaluation_node(LINE, $1); }
-     | tBREAK                                       { $$ = new udf::break_node(LINE); }
-     | tCONTINUE                                    { $$ = new udf::continue_node(LINE); }
-     | return                                       { $$ = $1; } 
-     | tWRITE   exprs ';'                           { $$ = new udf::print_node(LINE, $2, false); }
-     | tWRITELN exprs ';'                           { $$ = new udf::print_node(LINE, $2, true); }
-     | tFOR '(' exprs ';' exprs ';' exprs ')' stmt  { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
-     | tIF '(' expr ')' stmt %prec tIFX             { $$ = new udf::if_node(LINE, $3, $5); }
-     | tIF '(' expr ')' stmt tELSE stmt             { $$ = new udf::if_else_node(LINE, $3, $5, $7); }
-     | block                                        { $$ = $1; }
+stmt : expr ';'                                                   { $$ = new udf::evaluation_node(LINE, $1); }
+     | tBREAK                                                     { $$ = new udf::break_node(LINE); }
+     | tCONTINUE                                                  { $$ = new udf::continue_node(LINE); }
+     | return                                                     { $$ = $1; } 
+     | tWRITE   exprs ';'                                         { $$ = new udf::print_node(LINE, $2, false); }
+     | tWRITELN exprs ';'                                         { $$ = new udf::print_node(LINE, $2, true); }
+     | tFOR '(' opt_forinit ';' opt_exprs ';' opt_exprs ')' stmt  { $$ = new udf::for_node(LINE, $3, $5, $7, $9); }
+     | tIF '(' expr ')' stmt %prec tIFX                           { $$ = new udf::if_node(LINE, $3, $5); }
+     | tIF '(' expr ')' stmt iffalse                              { $$ = new udf::if_else_node(LINE, $3, $5, $6); }
+     | block                                                      { $$ = $1; }
      ;
+
+iffalse   : tELSE stmt                         { $$ = $2; }
+          | tELIF '(' expr ')' stmt %prec tIFX { $$ = new udf::if_node(LINE, $3, $5); }
+          | tELIF '(' expr ')' stmt iffalse    { $$ = new udf::if_else_node(LINE, $3, $5, $6); }
+          ;
+
+opt_forinit    : forvars         { $$ = $1; }
+               | opt_exprs       { $$ = $1; }
+               ;
+
+forvar   : data_type  tIDENTIFIER '=' expr   { $$ = new udf::variable_declaration_node(LINE, tPRIVATE,  $1, *$2, $4); }
+          ;
+
+forvars   : forvar             { $$ = new cdk::sequence_node(LINE); }    
+          | forvars ',' forvar { $$ = new cdk::sequence_node(LINE, $3, $1); }
+          ;
 
 return    : tRETURN             ';' { $$ = new udf::return_node(LINE, nullptr); }
           | tRETURN expr        ';' { $$ = new udf::return_node(LINE, $2); }
           ;
 
+opt_exprs : /* empty */        { $$ = new cdk::sequence_node(LINE); }
+          | exprs              { $$ = $1; }
+          ;
+
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
+     | tREAL                 { $$ = new cdk::double_node(LINE, $1); }
      | tNULLPTR              { $$ = new udf::nullptr_node(LINE); }
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }

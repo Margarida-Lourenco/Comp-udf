@@ -45,11 +45,15 @@ static std::ostringstream strlit;
   /* ====[                     Operadores de expressões               ]==== */
   /* ====================================================================== */
 
+[\[\](),?]             return *yytext;
+[-+*/%~<>@?=]          return *yytext;
 ">="                   return tGE; 
 "<="                   return tLE; 
 "=="                   return tEQ; 
 "!="                   return tNE; 
-"input"                 return tINPUT;
+"&&"                   return tAND;
+"||"                   return tOR;
+"input"                return tINPUT;
  
 
   /* ====================================================================== */
@@ -88,11 +92,13 @@ static std::ostringstream strlit;
 "objects"              return tOBJECTS;
 
   /* ====================================================================== */
-  /* ====[                     1 - Instrução de retorno               ]==== */
-  /* ====[                     2 - Instrução de impressão (- newline) ]==== */
-  /* ====[                     3 - Instrução de impressão (+ newline) ]==== */
+  /* ====[                     1 - Delimitadores e separadores        ]==== */
+  /* ====[                     2 - Instrução de retorno               ]==== */
+  /* ====[                     3 - Instrução de impressão (- newline) ]==== */
+  /* ====[                     4 - Instrução de impressão (+ newline) ]==== */
   /* ====================================================================== */
 
+[\[\](){};:!,]         return *yytext; /*# was erased here*/
 "return"               return tRETURN;
 "write"                return tWRITE; 
 "writeln"              return tWRITELN;
