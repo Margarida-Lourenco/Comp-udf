@@ -141,17 +141,16 @@ void udf::xml_writer::do_evaluation_node(udf::evaluation_node * const node, int 
 }
 
 void udf::xml_writer::do_print_node(udf::print_node * const node, int lvl) {
-  /*ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
-  node->argument()->accept(this, lvl + 2);
-  closeTag(node, lvl);*/
+  node->arguments()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 } 
 
 //---------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------
 
-// prof
 void udf::xml_writer::do_for_node(udf::for_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
@@ -202,33 +201,80 @@ void udf::xml_writer::do_if_else_node(udf::if_else_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void udf::xml_writer::do_continue_node(udf::continue_node * const node, int lvl) {
-  // TODO: implement this
+  openTag(node, lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_break_node(udf::break_node * const node, int lvl) {
-  // TODO: implement this
+  openTag(node, lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_return_node(udf::return_node * const node, int lvl) {
-  // TODO: implement this
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  if (node->value()) node->value()->accept(this, lvl + 4);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  reset_new_symbol();
+
+  /* os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "' qualifier='"
+      << identifier(node->qualifier()) << "' type='" << cdk::to_string(node->type()) << "'>" << std::endl; */
+
+  if (node->initializer()) {
+    openTag("initializer", lvl);
+    node->initializer()->accept(this, lvl + 4);
+    closeTag("initializer", lvl);
+  }
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_block_node(udf::block_node * const node, int lvl) {
+  openTag(node, lvl);
+  openTag("declarations", lvl);
+  if (node->declarations()) {
+    node->declarations()->accept(this, lvl + 4);
+  }
+  closeTag("declarations", lvl);
+  openTag("instructions", lvl);
+  if (node->instructions()) {
+    node->instructions()->accept(this, lvl + 4);
+  }
+  closeTag("instructions", lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_nullptr_node(udf::nullptr_node * const node, int lvl) {
+  openTag(node, lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_function_call_node(udf::function_call_node * const node, int lvl) {
+  os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "'>" << std::endl;
+  openTag("arguments", lvl);
+  if (node->args()) node->args()->accept(this, lvl + 4);
+  closeTag("arguments", lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_address_node(udf::address_node * const node, int lvl) {
+  openTag(node, lvl);
+  node->lvalue()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_index_node(udf::index_node * const node, int lvl) {
+  openTag(node, lvl);
+  openTag("base", lvl);
+  node->base()->accept(this, lvl + 2);
+  closeTag("base", lvl);
+  openTag("index", lvl);
+  node->index()->accept(this, lvl + 2);
+  closeTag("index", lvl);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_function_definition_node(udf::function_definition_node * const node, int lvl) {
@@ -238,16 +284,22 @@ void udf::xml_writer::do_function_declaration_node(udf::function_declaration_nod
 }
 
 void udf::xml_writer::do_input_node(udf::input_node * const node, int lvl) {
-  /* ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->accept(this, lvl + 2);
-  closeTag(node, lvl); */
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
+  openTag(node, lvl);
+  node->argument()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
+  openTag(node, lvl);
+  node->argument()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
