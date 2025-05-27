@@ -4,7 +4,7 @@
 
 namespace udf {
 
-    class tensor_dims_node: public cdk::expression_node {  // should it be an unary expression node?
+    class tensor_dims_node: public cdk::expression_node {  
         cdk::expression_node *_left;
 
     public:

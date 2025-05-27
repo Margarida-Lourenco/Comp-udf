@@ -104,6 +104,17 @@ static std::ostringstream strlit;
 "writeln"              return tWRITELN;
 
   /* ====================================================================== */
+  /* ====[                     Operações sobre tensores               ]==== */
+  /* ====================================================================== */
+
+  "capacity"           return tCAPACITY;
+  "rank"               return tRANK;
+  "reshape"            return tRESHAPE;
+  "**"                 return tCONTRACT;
+  "dims"               return tDIMS;
+  "dim"                return tDIM;
+
+  /* ====================================================================== */
   /* ====[                     IDENTIFICADORES (nomes)                ]==== */
   /* ====================================================================== */
 
@@ -155,8 +166,6 @@ static std::ostringstream strlit;
   /* ====================================================================== */
   /* ====[                    (other characters)                      ]==== */
   /* ====================================================================== */
-
-[-()<>=+*/%;{}.]       return *yytext;  /*ask teacher about this*/
 
 [[:space:]]         /* ignore remaining white space inside the program */
 

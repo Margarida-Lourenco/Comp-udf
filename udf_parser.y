@@ -43,6 +43,7 @@
 %token tFOR tBREAK tCONTINUE
 %token tSIZEOF tOBJECTS
 %token tRETURN tWRITE tWRITELN
+%token tCAPACITY tRANK tRESHAPE tCONTRACT tDIMS tDIM
 
 %token <i> tINTEGER
 %token<d> tREAL
@@ -53,6 +54,7 @@
 %nonassoc tELIF tELSE
 
 %right '='
+%left '.'
 %left tOR
 %left tAND
 %right '~'
@@ -63,7 +65,7 @@
 
 %type <node> stmt program return
 %type <node> declaration vardec fundef fundec argdec forvar iffalse
-%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit
+%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit 
 %type <expression> expr opt_initializer integer
 %type <dimensions> dims
 %type <lvalue> lval
@@ -199,14 +201,17 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
      | tREAL                 { $$ = new cdk::double_node(LINE, $1); }
      | tNULLPTR              { $$ = new udf::nullptr_node(LINE); }
+     /* UNARY EXPRESSION */
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
+     | '~' expr              { $$ = new cdk::not_node(LINE, $2); }
+     /* ARITHMETIC EXPRESSIONS */
      | expr '+' expr         { $$ = new cdk::add_node(LINE, $1, $3); }
      | expr '-' expr         { $$ = new cdk::sub_node(LINE, $1, $3); }
      | expr '*' expr         { $$ = new cdk::mul_node(LINE, $1, $3); }
      | expr '/' expr         { $$ = new cdk::div_node(LINE, $1, $3); }
      | expr '%' expr         { $$ = new cdk::mod_node(LINE, $1, $3); }
-     | '~' expr              { $$ = new cdk::not_node(LINE, $2); }
+     /* LOGICAL EXPRESSIONS */
      | expr tAND expr        { $$ = new cdk::and_node(LINE, $1, $3); }
      | expr tOR  expr        { $$ = new cdk::or_node (LINE, $1, $3); }
      | expr '<' expr         { $$ = new cdk::lt_node(LINE, $1, $3); }
@@ -215,15 +220,30 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | expr tLE expr         { $$ = new cdk::le_node(LINE, $1, $3); }
      | expr tNE expr         { $$ = new cdk::ne_node(LINE, $1, $3); }
      | expr tEQ expr         { $$ = new cdk::eq_node(LINE, $1, $3); }
-     | '(' expr ')'          { $$ = $2; }
+     /* LEFT VALUES */
      | lval                  { $$ = new cdk::rvalue_node(LINE, $1); }
+     /* ASSIGNMENTS */
      | lval '=' expr         { $$ = new cdk::assignment_node(LINE, $1, $3); }
+     /* OTHER EXPRESSIONS */
      | lval '?'              { $$ = new udf::address_node(LINE, $1); }
      | tIDENTIFIER '(' opt_exprs ')' { $$ = new udf::function_call_node(LINE, *$1, $3); delete $1; }
      | tINPUT                { $$ = new udf::input_node(LINE); }
      | tOBJECTS '(' expr ')' { $$ = new udf::stack_alloc_node(LINE, $3); }
      | tSIZEOF  '(' expr ')' { $$ = new udf::sizeof_node(LINE, $3); }
+     | '(' expr ')'          { $$ = $2; }
      ;
+
+
+     /* TENSOR EXPRESSIONS 
+
+tensor_expr    : tensor                             { $$ = new udf::tensor_node(LINE); }  
+               | expr '.' tCAPACITY                 { $$ = new udf::tensor_capacity_node(LINE, $1); }
+               | expr '.' tRANK                     { $$ = new udf::tensor_rank_node(LINE, $1); }
+               | expr '.' tRESHAPE '(' exprs ')'  { $$ = new udf::tensor_reshape_node(LINE, $1); }
+               | expr tCONTRACT expr                { $$ = new udf::tensor_contraction_node(LINE, $1); }
+               | expr '.' tDIMS                     { $$ = new udf::tensor_dims_node(LINE, $1); }
+               | expr '.' tDIM '(' expr ')'         { $$ = new udf::tensor_dim_node(LINE, $1); }
+               ;*/
 
 exprs : expr               { $$ = new cdk::sequence_node(LINE, $1); }
       | exprs ',' expr     { $$ = new cdk::sequence_node(LINE, $3, $1); }
@@ -231,7 +251,23 @@ exprs : expr               { $$ = new cdk::sequence_node(LINE, $1); }
 integer   : tINTEGER       { $$ = new cdk::integer_node(LINE, $1); };
           ;
 
-lval : tIDENTIFIER         { $$ = new cdk::variable_node(LINE, $1); }
+lval : tIDENTIFIER                                { $$ = new cdk::variable_node(LINE, $1); }
+     | lval         '[' expr ']'                  { $$ = new udf::index_node(LINE, new cdk::rvalue_node(LINE, $1), $3); }
+     | '(' expr ')' '[' expr ']'                  { $$ = new udf::index_node(LINE, $2, $5); }
+     | tIDENTIFIER '(' opt_exprs ')' '[' expr ']' { $$ = new udf::index_node(LINE, new udf::function_call_node(LINE, *$1, $3), $6); }
+     | tIDENTIFIER '@' '(' exprs ')'                     
+     {
+          $$ = new udf::tensor_index_node(LINE, new cdk::rvalue_node(LINE, new cdk::variable_node(LINE, *$1)), $4);
+          delete $1;
+     }
+     | '(' expr ')' '@' '(' exprs ')' 
+     {
+     $$ = new udf::tensor_index_node(LINE, $2, $6);
+     }
+     | tIDENTIFIER '(' opt_exprs ')' '@' '(' exprs ')' 
+     { 
+     $$ = new udf::tensor_index_node(LINE, new udf::function_call_node(LINE, *$1, $3), $7); 
+     }
      ;
 
 %%
