@@ -55,6 +55,7 @@
 %right '='
 %left tOR
 %left tAND
+%right '~'
 %left tGE tLE tEQ tNE '>' '<'
 %left '+' '-'
 %left '*' '/' '%'
@@ -205,6 +206,9 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | expr '*' expr         { $$ = new cdk::mul_node(LINE, $1, $3); }
      | expr '/' expr         { $$ = new cdk::div_node(LINE, $1, $3); }
      | expr '%' expr         { $$ = new cdk::mod_node(LINE, $1, $3); }
+     | '~' expr              { $$ = new cdk::not_node(LINE, $2); }
+     | expr tAND expr        { $$ = new cdk::and_node(LINE, $1, $3); }
+     | expr tOR  expr        { $$ = new cdk::or_node (LINE, $1, $3); }
      | expr '<' expr         { $$ = new cdk::lt_node(LINE, $1, $3); }
      | expr '>' expr         { $$ = new cdk::gt_node(LINE, $1, $3); }
      | expr tGE expr         { $$ = new cdk::ge_node(LINE, $1, $3); }
@@ -214,7 +218,11 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | '(' expr ')'          { $$ = $2; }
      | lval                  { $$ = new cdk::rvalue_node(LINE, $1); }
      | lval '=' expr         { $$ = new cdk::assignment_node(LINE, $1, $3); }
+     | lval '?'              { $$ = new udf::address_node(LINE, $1); }
+     | tIDENTIFIER '(' opt_exprs ')' { $$ = new udf::function_call_node(LINE, *$1, $3); delete $1; }
      | tINPUT                { $$ = new udf::input_node(LINE); }
+     | tOBJECTS '(' expr ')' { $$ = new udf::stack_alloc_node(LINE, $3); }
+     | tSIZEOF  '(' expr ')' { $$ = new udf::sizeof_node(LINE, $3); }
      ;
 
 exprs : expr               { $$ = new cdk::sequence_node(LINE, $1); }
