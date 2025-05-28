@@ -47,7 +47,7 @@
 %token tCAPACITY tRANK tRESHAPE tCONTRACT tDIMS tDIM
 
 %token <i> tINTEGER
-%token<d> tREAL
+%token <d> tREAL
 %token <s> tIDENTIFIER tSTRING
 %token<expression> tNULLPTR
 
@@ -67,13 +67,14 @@
 
 %type <node> stmt program return
 %type <node> declaration vardec fundef fundec argdec forvar iffalse
-%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit 
-%type <expression> expr opt_initializer integer
+%type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit  
+%type <expression> tensor expr opt_initializer
 %type <dimensions> dims
 %type <reshape_dimensions> new_dims
 %type <lvalue> lval
 %type <type> data_type void_type
 %type <block> block
+%type <s> string
 
 %{
 //-- The rules below will be included in yyparse, the main parsing function.
@@ -94,8 +95,8 @@ data_type : tTYPE_STRING                     { $$ = cdk::primitive_type::create(
 void_type : tTYPE_VOID { $$ = cdk::primitive_type::create(0, cdk::TYPE_VOID); }
           ;
 
-dims : integer                              { $$ = new std::vector<size_t>({(size_t)$1}); }
-     | dims ',' integer                     { $1->push_back((size_t)$3); $$ = $1; }
+dims : tINTEGER                              { $$ = new std::vector<size_t>({(size_t)$1}); }
+     | dims ',' tINTEGER                     { $1->push_back((size_t)$3); $$ = $1; }
      ;
 
 opt_initializer     : /* empty */         { $$ = nullptr; }
@@ -188,7 +189,7 @@ opt_forinit    : forvars         { $$ = $1; }
 forvar   : data_type  tIDENTIFIER '=' expr   { $$ = new udf::variable_declaration_node(LINE, tPRIVATE,  $1, *$2, $4); }
           ;
 
-forvars   : forvar             { $$ = new cdk::sequence_node(LINE); }    
+forvars   : forvar             { $$ = new cdk::sequence_node(LINE, $1); }    
           | forvars ',' forvar { $$ = new cdk::sequence_node(LINE, $3, $1); }
           ;
 
@@ -201,9 +202,10 @@ opt_exprs : /* empty */        { $$ = new cdk::sequence_node(LINE); }
           ;
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
-     | tSTRING               { $$ = new cdk::string_node(LINE, $1); }
+     | string                { $$ = new cdk::string_node(LINE, $1); }
      | tREAL                 { $$ = new cdk::double_node(LINE, $1); }
      | tNULLPTR              { $$ = new udf::nullptr_node(LINE); }
+     | tensor                { $$ = $1; }
      /* UNARY EXPRESSION */
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
@@ -234,24 +236,23 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tOBJECTS '(' expr ')' { $$ = new udf::stack_alloc_node(LINE, $3); }
      | tSIZEOF  '(' expr ')' { $$ = new udf::sizeof_node(LINE, $3); }
      | '(' expr ')'          { $$ = $2; }
-     /* TENSOR EXPRESSIONS */ 
-     | expr '.' tCAPACITY                 { $$ = new udf::tensor_capacity_node(LINE, $1); }
+     /* TENSOR EXPRESSIONS */
+     | expr '.' tCAPACITY          { $$ = new udf::tensor_capacity_node(LINE, $1); }
      | expr '.' tRANK                     { $$ = new udf::tensor_rank_node(LINE, $1); }
      | expr '.' tRESHAPE '(' new_dims ')' { $$ = new udf::tensor_reshape_node(LINE, $1, *$5); }
      | expr tCONTRACT expr                { $$ = new udf::tensor_contraction_node(LINE, $1, $3); }
      | expr '.' tDIMS                     { $$ = new udf::tensor_dims_node(LINE, $1); }
      | expr '.' tDIM '(' expr ')'         { $$ = new udf::tensor_dim_node(LINE, $1, $5); }
      ;
+ 
+tensor : '[' exprs ']'  { $$ = new udf::tensor_node(LINE, $2); }
 
-new_dims  : integer              { $$ = new std::vector<int>({dynamic_cast<cdk::integer_node*>($1)->value()}); }
-          | new_dims ',' integer { $1->push_back(dynamic_cast<cdk::integer_node*>($3)->value()); $$ = $1; }
+new_dims  : tINTEGER              { $$ = new std::vector<int>($1); }
+          | new_dims ',' tINTEGER { $1->push_back($3); $$ = $1; }
           ;
 
 exprs : expr               { $$ = new cdk::sequence_node(LINE, $1); }
       | exprs ',' expr     { $$ = new cdk::sequence_node(LINE, $3, $1); }
-
-integer   : tINTEGER       { $$ = new cdk::integer_node(LINE, $1); };
-          ;
 
 lval : tIDENTIFIER                                { $$ = new cdk::variable_node(LINE, $1); }
      | lval         '[' expr ']'                  { $$ = new udf::index_node(LINE, new cdk::rvalue_node(LINE, $1), $3); }
@@ -271,6 +272,10 @@ lval : tIDENTIFIER                                { $$ = new cdk::variable_node(
      $$ = new udf::tensor_index_node(LINE, new udf::function_call_node(LINE, *$1, $3), $7); 
      }
      ;
+
+string    : tSTRING                       { $$ = $1; }
+          | string tSTRING                { $$ = $1; $$->append(*$2); delete $2; }
+          ;
 
 %%
 
