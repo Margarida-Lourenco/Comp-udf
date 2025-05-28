@@ -289,7 +289,6 @@ void udf::xml_writer::do_index_node(udf::index_node * const node, int lvl) {
 
 void udf::xml_writer::do_function_definition_node(udf::function_definition_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  openTag(node, lvl);
 
   reset_new_symbol();
   _symtab.push();
