@@ -32,8 +32,9 @@
   cdk::expression_node *expression; /* expression nodes */
   cdk::lvalue_node     *lvalue;
   
-  std::vector<size_t>  *dimensions; /*tensor dimensions*/
-  udf::block_node      *block;      /* block nodes */
+  std::vector<size_t>  *dimensions;         /*tensor dimensions*/
+  std::vector<int>     *reshape_dimensions; /*tensor dimensions*/
+  udf::block_node      *block;              /* block nodes */
 };
 
 %token tTYPE_AUTO tTYPE_INT tTYPE_REAL tTYPE_STRING tTYPE_POINTER tTYPE_TENSOR tTYPE_VOID
@@ -57,6 +58,7 @@
 %left '.'
 %left tOR
 %left tAND
+%left tCONTRACT
 %right '~'
 %left tGE tLE tEQ tNE '>' '<'
 %left '+' '-'
@@ -68,6 +70,7 @@
 %type <sequence> stmts exprs declarations opt_vardecs opt_stmts vardecs argdecs opt_exprs forvars opt_forinit 
 %type <expression> expr opt_initializer integer
 %type <dimensions> dims
+%type <reshape_dimensions> new_dims
 %type <lvalue> lval
 %type <type> data_type void_type
 %type <block> block
@@ -231,19 +234,18 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tOBJECTS '(' expr ')' { $$ = new udf::stack_alloc_node(LINE, $3); }
      | tSIZEOF  '(' expr ')' { $$ = new udf::sizeof_node(LINE, $3); }
      | '(' expr ')'          { $$ = $2; }
+     /* TENSOR EXPRESSIONS */ 
+     | expr '.' tCAPACITY                 { $$ = new udf::tensor_capacity_node(LINE, $1); }
+     | expr '.' tRANK                     { $$ = new udf::tensor_rank_node(LINE, $1); }
+     | expr '.' tRESHAPE '(' new_dims ')' { $$ = new udf::tensor_reshape_node(LINE, $1, *$5); }
+     | expr tCONTRACT expr                { $$ = new udf::tensor_contraction_node(LINE, $1, $3); }
+     | expr '.' tDIMS                     { $$ = new udf::tensor_dims_node(LINE, $1); }
+     | expr '.' tDIM '(' expr ')'         { $$ = new udf::tensor_dim_node(LINE, $1, $5); }
      ;
 
-
-     /* TENSOR EXPRESSIONS 
-
-tensor_expr    : tensor                             { $$ = new udf::tensor_node(LINE); }  
-               | expr '.' tCAPACITY                 { $$ = new udf::tensor_capacity_node(LINE, $1); }
-               | expr '.' tRANK                     { $$ = new udf::tensor_rank_node(LINE, $1); }
-               | expr '.' tRESHAPE '(' exprs ')'  { $$ = new udf::tensor_reshape_node(LINE, $1); }
-               | expr tCONTRACT expr                { $$ = new udf::tensor_contraction_node(LINE, $1); }
-               | expr '.' tDIMS                     { $$ = new udf::tensor_dims_node(LINE, $1); }
-               | expr '.' tDIM '(' expr ')'         { $$ = new udf::tensor_dim_node(LINE, $1); }
-               ;*/
+new_dims  : integer              { $$ = new std::vector<int>({dynamic_cast<cdk::integer_node*>($1)->value()}); }
+          | new_dims ',' integer { $1->push_back(dynamic_cast<cdk::integer_node*>($3)->value()); $$ = $1; }
+          ;
 
 exprs : expr               { $$ = new cdk::sequence_node(LINE, $1); }
       | exprs ',' expr     { $$ = new cdk::sequence_node(LINE, $3, $1); }

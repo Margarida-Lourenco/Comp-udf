@@ -7,21 +7,11 @@ namespace udf {
     /**
     * Class for describing a tensor contraction expression.
     */
-    class tensor_contraction_node : public cdk::basic_node {
-        cdk::expression_node *_tensor1;
-        cdk::expression_node*_tensor2;
+    class tensor_contraction_node : public cdk::binary_operation_node {
         
     public:
         tensor_contraction_node(int lineno, cdk::expression_node *tensor1, cdk::expression_node *tensor2) :
-            cdk::basic_node(lineno), _tensor1(tensor1), _tensor2(tensor2) {
-        }
-
-        cdk::expression_node *tensor1() {
-            return _tensor1;
-        }
-
-        cdk::expression_node *tensor2() {
-            return _tensor2;
+            cdk::binary_operation_node(lineno, tensor1, tensor2) {
         }
 
         void accept(basic_ast_visitor *sp, int level) {

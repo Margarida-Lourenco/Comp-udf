@@ -98,7 +98,7 @@ static std::ostringstream strlit;
   /* ====[                     4 - Instrução de impressão (+ newline) ]==== */
   /* ====================================================================== */
 
-[\[\](){};:!,]         return *yytext; /*# was erased here*/
+[\[\](){};,]           return *yytext;
 "return"               return tRETURN;
 "write"                return tWRITE; 
 "writeln"              return tWRITELN;
