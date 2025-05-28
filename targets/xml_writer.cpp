@@ -1,7 +1,17 @@
 #include <string>
 #include "targets/xml_writer.h"
 #include "targets/type_checker.h"
-#include ".auto/all_nodes.h"  // automatically generated
+#include ".auto/all_nodes.h"  // automatically generated~
+#include "udf_parser.tab.h" 
+
+//---------------------------------------------------------------------------
+static std::string qualifier_name(int qualifier) {
+  if (qualifier == tPUBLIC) return "public";
+  if (qualifier == tPRIVATE)
+    return "private";
+  else
+    return "unknown qualifier";
+}
 
 //---------------------------------------------------------------------------
 
@@ -221,8 +231,8 @@ void udf::xml_writer::do_variable_declaration_node(udf::variable_declaration_nod
   ASSERT_SAFE_EXPRESSIONS;
   reset_new_symbol();
 
-  /* os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "' qualifier='"
-      << identifier(node->qualifier()) << "' type='" << cdk::to_string(node->type()) << "'>" << std::endl; */
+  os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "' qualifier='"
+      << qualifier_name(node->qualifier()) << "' type='" << cdk::to_string(node->type()) << "'>" << std::endl;
 
   if (node->initializer()) {
     openTag("initializer", lvl);
@@ -278,9 +288,45 @@ void udf::xml_writer::do_index_node(udf::index_node * const node, int lvl) {
 }
 
 void udf::xml_writer::do_function_definition_node(udf::function_definition_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+
+  reset_new_symbol();
+  _symtab.push();
+
+  os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "' qualifier='"
+      << qualifier_name(node->qualifier()) << "' type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  openTag("arguments", lvl + 2);
+  if (node->arguments()) {
+    node->arguments()->accept(this, lvl + 4);
+  }
+  closeTag("arguments", lvl + 2);
+
+  openTag("block", lvl + 2);
+  node->block()->accept(this, lvl + 4);
+  closeTag("block", lvl + 2);
+
+  closeTag(node, lvl);
+  _symtab.pop();
 }
 
 void udf::xml_writer::do_function_declaration_node(udf::function_declaration_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  reset_new_symbol();
+
+  os() << std::string(lvl, ' ') << "<" << node->label() << " name='" << node->identifier() << "' qualifier='"
+      << qualifier_name(node->qualifier()) << "' type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  openTag("arguments", lvl);
+  if (node->arguments()) {
+    _symtab.push();
+    node->arguments()->accept(this, lvl + 4);
+    _symtab.pop();
+  }
+  closeTag("arguments", lvl);
+
+  closeTag(node, lvl); 
 }
 
 void udf::xml_writer::do_input_node(udf::input_node * const node, int lvl) {
@@ -303,28 +349,123 @@ void udf::xml_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, in
 }
 
 void udf::xml_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+  openTag(node, lvl);
+  node->values()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_tensor_dim_node(udf::tensor_dim_node * const node, int lvl) {
-  // EMPTY
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  openTag("left", lvl + 2);
+  node->left()->accept(this, lvl + 4);
+  closeTag("left", lvl + 2);
+
+  openTag("argument", lvl + 2);
+  node->argument()->accept(this, lvl + 4);
+  closeTag("argument", lvl + 2);
+
+  closeTag(node->label(), lvl);
 }
 
 void udf::xml_writer::do_tensor_dims_node(udf::tensor_dims_node * const node, int lvl) {
-  // EMPTY
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  if (node->left()) {
+    openTag("left", lvl + 2);
+    node->left()->accept(this, lvl + 4);
+    closeTag("left", lvl + 2);
+  }
+
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_tensor_capacity_node(udf::tensor_capacity_node * const node, int lvl) {
-  // EMPTY
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  if (node->base()) {
+    openTag("base", lvl + 2);
+    node->base()->accept(this, lvl + 4);
+    closeTag("base", lvl + 2);
+  }
+  closeTag(node->label(), lvl);
 }
 
 void udf::xml_writer::do_tensor_rank_node(udf::tensor_rank_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  if (node->base()) {
+    openTag("base", lvl + 2);
+    node->base()->accept(this, lvl + 4);
+    closeTag("base", lvl + 2);
+  }
+
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_tensor_reshape_node(udf::tensor_reshape_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+
+  os() << std::string(lvl, ' ') << "<" << node->label() << ">" << std::endl;
+
+  if (node->tensor()) {
+    openTag("tensor", lvl + 2);
+    node->tensor()->accept(this, lvl + 4);
+    closeTag("tensor", lvl + 2);
+  }
+
+  openTag("new_dims", lvl + 2);
+  for (int dim : node->new_dims()) {
+    os() << std::string(lvl, ' ') << "<" << node->label() << " dim='" << dim << "'>" << std::endl;
+  }
+  closeTag("new_dims", lvl + 2);
+
+  closeTag(node->label(), lvl);
 }
 
 void udf::xml_writer::do_tensor_contraction_node(udf::tensor_contraction_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  if (node->left()) {
+    node->left()->accept(this, lvl + 4);
+  }
+  if (node->right()) {
+    node->right()->accept(this, lvl + 4);
+  }
+
+  closeTag(node, lvl);
 }
 
 void udf::xml_writer::do_tensor_index_node(udf::tensor_index_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  
+  os() << std::string(lvl, ' ') << "<" << node->label() << " type='" << cdk::to_string(node->type()) << "'>" << std::endl;
+
+  if (node->base()) {
+    openTag("base", lvl + 2);
+    node->base()->accept(this, lvl + 4);
+    closeTag("base", lvl + 2);
+  }
+
+  if (node->indexes()) {
+    openTag("indexes", lvl + 2);
+    node->indexes()->accept(this, lvl + 4);
+    closeTag("indexes", lvl + 2);
+  }
+
+  closeTag(node, lvl);
 }
