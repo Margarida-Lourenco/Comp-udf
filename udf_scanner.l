@@ -45,7 +45,7 @@ static std::ostringstream strlit;
   /* ====[                     Operadores de expressões               ]==== */
   /* ====================================================================== */
 
-[\[\](),?]             return *yytext;
+[\[\](),?.]            return *yytext;
 [-+*/%~<>@?=]          return *yytext;
 ">="                   return tGE; 
 "<="                   return tLE; 
