@@ -13,6 +13,25 @@ static std::ostringstream strlit;
 
 // don't change this
 #define yyerror LexerError
+
+#define INTEGER_OVERFOW(base) {                   \
+  try {                                           \
+    yylval.i = std::stoi(yytext, nullptr, base);  \
+    return tINTEGER;                              \
+  } catch (const std::out_of_range&) {            \
+    yyerror("Integer overflow");                  \
+  }                                               \
+}                                                 
+
+#define DOUBLE_OVERFLOW {                         \
+  try {                                           \
+    yylval.d = strtod(yytext, nullptr);           \
+    return tREAL;                                 \
+  } catch (const std::out_of_range &e) {          \
+    yyerror("Double overflow");                   \
+  }                                               \
+}                                                 
+
 %}
 %x X_STRING X_COMMENT X_HEX_INT X_BACKSLASH
 %%
@@ -126,17 +145,17 @@ static std::ostringstream strlit;
   /* ====[                     2 - Hexadecimal                        ]==== */
   /* ====================================================================== */
 
-[0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
+[0-9]+                 INTEGER_OVERFOW(10);
 
-"0x"                   yy_push_state(X_HEX_INT);
-<X_HEX_INT>[[:xdigit:]]+      { yylval.i = strtoul(yytext, NULL, 16); yy_pop_state(); return tINTEGER; }
-<X_HEX_INT>.|\n               std::cerr << "WARNING: line " << lineno() << ": bad hexadecimal data!" << std::endl; exit(1);
+0x[1-9A-Fa-f][[:xdigit:]]*|0x[[:xdigit:]]*[1-9A-Fa-f]  INTEGER_OVERFOW(16);
+0x[[:alnum:]]+                                         yyerror("Invalid base 16 number.");
 
   /* ====================================================================== */
   /* ====[                     REAIS                                  ]==== */
   /* ====================================================================== */
 
-([0-9]*\.[0-9]+|[0-9]+\.[0-9]*)([eE][-+]?[0-9]+)? { yylval.d = strtod(yytext, NULL); return tREAL; }
+[0-9]+[eE][+-]?[0-9]+                             DOUBLE_OVERFLOW; 
+([0-9]*\.[0-9]+|[0-9]+\.[0-9]*)([eE][-+]?[0-9]+)? DOUBLE_OVERFLOW; 
 
   /* ====================================================================== */
   /* ====[              Cadeias de Caracteres                         ]==== */
