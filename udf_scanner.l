@@ -14,7 +14,7 @@ static std::ostringstream strlit;
 // don't change this
 #define yyerror LexerError
 
-#define INTEGER_OVERFOW(base) {                   \
+#define INTEGER_OVERFLOW(base) {                  \
   try {                                           \
     yylval.i = std::stoi(yytext, nullptr, base);  \
     return tINTEGER;                              \
@@ -145,10 +145,11 @@ static std::ostringstream strlit;
   /* ====[                     2 - Hexadecimal                        ]==== */
   /* ====================================================================== */
 
-[0-9]+                 INTEGER_OVERFOW(10);
+[0-9]+                 INTEGER_OVERFLOW(10);
 
-0x[1-9A-Fa-f][[:xdigit:]]*|0x[[:xdigit:]]*[1-9A-Fa-f]  INTEGER_OVERFOW(16);
-0x[[:alnum:]]+                                         yyerror("Invalid base 16 number.");
+"0x"                   yy_push_state(X_HEX_INT);
+<X_HEX_INT>[[:xdigit:]]+      {yy_pop_state(); INTEGER_OVERFLOW(16);}
+<X_HEX_INT>.|\n               std::cerr << "WARNING: line " << lineno() << ": bad hexadecimal data!" << std::endl; exit(1);
 
   /* ====================================================================== */
   /* ====[                     REAIS                                  ]==== */
