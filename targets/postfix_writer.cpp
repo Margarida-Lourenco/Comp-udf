@@ -714,38 +714,18 @@ void udf::postfix_writer::do_input_node(udf::input_node * const node, int lvl) {
 }
 
 void udf::postfix_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl) {
-  /*ASSERT_SAFE_EXPRESSIONS;
-
-  // sizeof is a unary operation, so we can use the argument
-  cdk::expression_node *arg = node->argument();
-  if (arg) {
-    arg->accept(this, lvl);
-    if (arg->is_typed(cdk::TYPE_INT)) {
-      _pf.INT(4); // sizeof(int)
-    } else if (arg->is_typed(cdk::TYPE_DOUBLE)) {
-      _pf.INT(8); // sizeof(double)
-    } else if (arg->is_typed(cdk::TYPE_STRING)) {
-      _pf.INT(4); // sizeof(char*)
-    } else if (arg->is_typed(cdk::TYPE_POINTER)) {
-      _pf.INT(4); // sizeof(void*)
-    } else if (arg->is_typed(cdk::TYPE_TENSOR)) {
-      _pf.INT(0); // TODO: sizeof(tensor)
-    } else {
-      std::cerr << "FATAL: " << node->lineno() << ": cannot compute sizeof for type" << std::endl;
-      return;
-    }
-  } else {
-    _pf.INT(0); // sizeof(void) is not defined, but we return 0
-  }*/
+  ASSERT_SAFE_EXPRESSIONS;
+  _pf.INT(node->argument()->type()->size());
 }
 
 void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->argument()->accept(this, lvl);
-  _pf.INT(3);
-  _pf.SHTL();
-  _pf.ALLOC(); // allocate
-  _pf.SP(); // put base pointer in stack
+  auto type = cdk::reference_type::cast(node->type()); 
+  _pf.INT(type->referenced()->size());
+  _pf.MUL();           
+  _pf.ALLOC();           
+  _pf.SP();
 }
 
 void udf::postfix_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
