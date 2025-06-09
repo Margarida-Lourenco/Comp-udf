@@ -7,25 +7,36 @@
 namespace udf {
 
   class symbol {
+    int _qualifier;
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
     int _value; // hack! - does it aborts the hack?
     bool _function;
     int _offset = 0; // 0 (zero) means global variable/function
+    std::vector<std::shared_ptr<cdk::basic_type>> _argument_types;
 
 
   public:
-    symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) :
-        _type(type), _name(name), _value(value) {
+    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) :
+      _qualifier(qualifier), _type(type), _name(name), _value(value) {
     }
 
     virtual ~symbol() {
       // EMPTY
     }
 
+    int qualifier() const {
+      return _qualifier;
+    }
+
     std::shared_ptr<cdk::basic_type> type() const {
       return _type;
     }
+
+    void set_type(std::shared_ptr<cdk::basic_type> type) {
+      _type = type;
+    }
+
     bool is_typed(cdk::typename_type name) const {
       return _type->name() == name;
     }
@@ -48,9 +59,29 @@ namespace udf {
       return _offset == 0;
     }
 
+
+    void set_argument_types(const std::vector<std::shared_ptr<cdk::basic_type>> &types) {
+      _argument_types = types;
+    }
+
+    bool argument_is_typed(size_t ax, cdk::typename_type name) const {
+      return _argument_types[ax]->name() == name;
+    }
+    std::shared_ptr<cdk::basic_type> argument_type(size_t ax) const {
+      return _argument_types[ax];
+    }
+
+    size_t argument_size(size_t ax) const {
+      return _argument_types[ax]->size();
+    }
+
+    size_t number_of_arguments() const {
+      return _argument_types.size();
+    }
+
   };
 
-  inline auto make_symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) {
-      return std::make_shared<symbol>(type, name, value);
+  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) {
+      return std::make_shared<symbol>(qualifier, type, name, value);
     }
 } // udf

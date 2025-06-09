@@ -9,6 +9,8 @@ namespace udf {
    */
   class type_checker: public basic_ast_visitor {
     cdk::symbol_table<udf::symbol> &_symtab;
+    std::shared_ptr<udf::symbol> _function;
+    std::shared_ptr<cdk::basic_type> _inBlockReturnType = nullptr;
 
     basic_ast_visitor *_parent;
 

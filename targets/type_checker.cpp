@@ -93,10 +93,11 @@ void udf::type_checker::processBinaryExpression(cdk::binary_operation_node *cons
     if (!left_type || !right_type || left_type->dims() != right_type->dims()) {
       throw std::string("tensor dimensions mismatch in binary operation");
     }
-    node->type(node->left()->type());  // result type is the same as the left operand
+    node->type(node->left()->type()); 
+
   } else if (node->left()->is_typed(cdk::TYPE_TENSOR) && node->right()->is_typed(cdk::TYPE_INT)) {
-    // Operações com tensor e inteiro
     node->type(node->left()->type());
+
   } else if (node->left()->is_typed(cdk::TYPE_DOUBLE) && node->right()->is_typed(cdk::TYPE_DOUBLE)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_DOUBLE));
 
@@ -106,11 +107,13 @@ void udf::type_checker::processBinaryExpression(cdk::binary_operation_node *cons
   } else if (node->left()->is_typed(cdk::TYPE_INT) && node->right()->is_typed(cdk::TYPE_DOUBLE)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_DOUBLE));
 
-  } else if (node->left()->is_typed(cdk::TYPE_STRING) && node->right()->is_typed(cdk::TYPE_STRING)) {
-    node->type(cdk::primitive_type::create(4, cdk::TYPE_STRING));
-
   } else if (node->left()->is_typed(cdk::TYPE_INT) && node->right()->is_typed(cdk::TYPE_INT)) {
     node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+
+  } else if (node->left()->is_typed(cdk::TYPE_UNSPEC) && node->right()->is_typed(cdk::TYPE_UNSPEC)) {
+    node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+    node->left()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+    node->right()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
 
   } else {
     throw std::string("wrong type in binary expression");
@@ -130,7 +133,18 @@ void udf::type_checker::do_div_node(cdk::div_node *const node, int lvl) {
   processBinaryExpression(node, lvl);
 }
 void udf::type_checker::do_mod_node(cdk::mod_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  ASSERT_UNSPEC;
+  node->left()->accept(this, lvl + 2);
+  if (!node->left()->is_typed(cdk::TYPE_INT)) {
+    throw std::string("integer expression expected in binary operator (left)");
+  }
+
+  node->right()->accept(this, lvl + 2);
+  if (!node->right()->is_typed(cdk::TYPE_INT)) {
+    throw std::string("integer expression expected in binary operator (right)");
+  }
+
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
 }
 void udf::type_checker::do_lt_node(cdk::lt_node *const node, int lvl) {
   processBinaryExpression(node, lvl);
@@ -300,9 +314,9 @@ void udf::type_checker::do_if_else_node(udf::if_else_node *const node, int lvl) 
 //---------------------------------------------------------------------------
 
 void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
-  /*if (node->value()) {
-    if (_function->type() != nullptr && _function->is_typed(cdk::TYPE_VOID)) throw std::string(
-        "initializer specified for void function.");
+  if (node->value()) {
+    if (_function->type() != nullptr && _function->is_typed(cdk::TYPE_VOID))
+      throw std::string("initializer specified for void function.");
 
     node->value()->accept(this, lvl + 2);
 
@@ -316,16 +330,17 @@ void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
       _inBlockReturnType = node->value()->type();
     } else {
       if (_inBlockReturnType != node->value()->type()) {
-        _function->set_type(cdk::primitive_type::create(0, cdk::TYPE_ERROR));  // probably irrelevant
+        _function->set_type(cdk::primitive_type::create(0, cdk::TYPE_ERROR));
         throw std::string("all return statements in a function must return the same type.");
       }
     }
 
     std::cout << "FUNCT TYPE " << (_function->type() == nullptr ? "auto" : cdk::to_string(_function->type())) << std::endl;
-    std::cout << "RETVAL TYPE " << cdk::to_string(node->value()->type()) << std::endl;
+    std::cout << "VALUE TYPE " << cdk::to_string(node->value()->type()) << std::endl;
 
     if (_function->is_typed(cdk::TYPE_INT)) {
-      if (!node->value()->is_typed(cdk::TYPE_INT)) throw std::string("wrong type for initializer (integer expected).");
+      if (!node->value()->is_typed(cdk::TYPE_INT))
+        throw std::string("wrong type for initializer (integer expected).");
     } else if (_function->is_typed(cdk::TYPE_DOUBLE)) {
       if (!node->value()->is_typed(cdk::TYPE_INT) && !node->value()->is_typed(cdk::TYPE_DOUBLE)) {
         throw std::string("wrong type for initializer (integer or double expected).");
@@ -335,15 +350,16 @@ void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
         throw std::string("wrong type for initializer (string expected).");
       }
     } else if (_function->is_typed(cdk::TYPE_POINTER)) {
-      //DAVID: FIXME: trouble!!!
+
       int ft = 0, rt = 0;
       auto ftype = _function->type();
-      while (ftype->name() == cdk::TYPE_POINTER) {
+      while (ftype && ftype->name() == cdk::TYPE_POINTER) {
         ft++;
         ftype = cdk::reference_type::cast(ftype)->referenced();
       }
+
       auto rtype = node->value()->type();
-      while (rtype != nullptr && rtype->name() == cdk::TYPE_POINTER) {
+      while (rtype && rtype->name() == cdk::TYPE_POINTER) {
         rt++;
         rtype = cdk::reference_type::cast(rtype)->referenced();
       }
@@ -352,13 +368,21 @@ void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
       std::cout << "RETVAL TYPE " << cdk::to_string(node->value()->type()) << " --- " << rt << " -- " << cdk::to_string(rtype)
           << std::endl;
 
-      bool compatible = (ft == rt) && (rtype == nullptr || (rtype != nullptr && ftype->name() == rtype->name()));
-      if (!compatible) throw std::string("wrong type for return expression (pointer expected).");
+      bool compatible = (ft == rt) && (rtype == nullptr || (rtype != nullptr && ftype && ftype->name() == rtype->name()));
+      if (!compatible)
+        throw std::string("wrong type for return expression (pointer expected).");
 
+    } else if (_function->is_typed(cdk::TYPE_TENSOR)) {
+      auto ftype = std::dynamic_pointer_cast<cdk::tensor_type>(_function->type());
+      auto rtype = std::dynamic_pointer_cast<cdk::tensor_type>(node->value()->type());
+
+      if (!ftype || !rtype || ftype->dims() != rtype->dims()) {
+        throw std::string("wrong type for return expression (tensor with matching dimensions expected).");
+      }
     } else {
       throw std::string("unknown type for initializer.");
     }
-  }*/
+  }
 }
 
 void udf::type_checker::do_continue_node(udf::continue_node *const node, int lvl) {
@@ -404,7 +428,7 @@ void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_n
   }
 
   const std::string &id = node->identifier();
-  auto symbol = udf::make_symbol(node->type(), id, 0);
+  auto symbol = udf::make_symbol(node->qualifier(), node->type(), id, 0);
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
   } else {
@@ -418,7 +442,7 @@ void udf::type_checker::do_nullptr_node(udf::nullptr_node *const node, int lvl) 
 }
 
 void udf::type_checker::do_function_call_node(udf::function_call_node *const node, int lvl) {
-  /*ASSERT_UNSPEC;
+  ASSERT_UNSPEC;
 
   const std::string &id = node->identifier();
   auto symbol = _symtab.find(id);
@@ -428,7 +452,7 @@ void udf::type_checker::do_function_call_node(udf::function_call_node *const nod
   if (symbol->is_typed(cdk::TYPE_STRUCT)) {
     // declare return variable for passing to function call
     const std::string return_var_name = "$return_" + id;
-    auto return_symbol = og::make_symbol(false, symbol->qualifier(), symbol->type(), return_var_name, false, false);
+    auto return_symbol = udf::make_symbol(symbol->qualifier(), symbol->type(), return_var_name, 0);
     if (_symtab.insert(return_var_name, return_symbol)) {
     } else {
       // if already declared, ignore new insertion
@@ -437,18 +461,18 @@ void udf::type_checker::do_function_call_node(udf::function_call_node *const nod
 
   node->type(symbol->type());
 
-  if (node->arguments()->size() == symbol->number_of_arguments()) {
-    node->arguments()->accept(this, lvl + 4);
-    for (size_t ax = 0; ax < node->arguments()->size(); ax++) {
+  if (node->args()->size() == symbol->number_of_arguments()) {
+    node->args()->accept(this, lvl + 4);
+    for (size_t ax = 0; ax < node->args()->size(); ax++) {
       if (node->argument(ax)->type() == symbol->argument_type(ax)) continue;
       if (symbol->argument_is_typed(ax, cdk::TYPE_DOUBLE) && node->argument(ax)->is_typed(cdk::TYPE_INT)) continue;
       throw std::string("type mismatch for argument " + std::to_string(ax + 1) + " of '" + id + "'.");
     }
   } else {
     throw std::string(
-        "number of arguments in call (" + std::to_string(node->arguments()->size()) + ") must match declaration ("
+        "number of arguments in call (" + std::to_string(node->args()->size()) + ") must match declaration ("
             + std::to_string(symbol->number_of_arguments()) + ").");
-  }*/
+  }
 }
 
 void udf::type_checker::do_address_node(udf::address_node *const node, int lvl) {
@@ -458,7 +482,7 @@ void udf::type_checker::do_address_node(udf::address_node *const node, int lvl) 
 }
 
 void udf::type_checker::do_index_node(udf::index_node *const node, int lvl) {
-/*   ASSERT_UNSPEC;
+  ASSERT_UNSPEC;
   std::shared_ptr < cdk::reference_type > btype;
 
   if (node->base()) {
@@ -473,7 +497,7 @@ void udf::type_checker::do_index_node(udf::index_node *const node, int lvl) {
   node->index()->accept(this, lvl + 2);
   if (!node->index()->is_typed(cdk::TYPE_INT)) throw std::string("integer expression expected in left-value index");
 
-  node->type(btype->referenced());*/
+  node->type(btype->referenced());
 }
 
 void udf::type_checker::do_function_definition_node(udf::function_definition_node *const node, int lvl) {
@@ -491,17 +515,23 @@ void udf::type_checker::do_input_node(udf::input_node *const node, int lvl) {
 }
 
 void udf::type_checker::do_sizeof_node(udf::sizeof_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  node->argument()->accept(this, lvl + 2);
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  // TENSORS MISSING
 }
 
 void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, int lvl) {
   ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
+
   if (!node->argument()->is_typed(cdk::TYPE_INT)) {
     throw std::string("integer expression expected in allocation expression");
   }
-  //DAVID TODO FIXME
-  auto mytype = cdk::reference_type::create(4, cdk::primitive_type::create(8, cdk::TYPE_DOUBLE));
-  node->type(mytype);
+  else if (node->argument()->is_typed(cdk::TYPE_UNSPEC)) {
+    node->argument()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  } 
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_UNSPEC)));
 }
 
 void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {
