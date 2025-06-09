@@ -4,6 +4,8 @@
 
 #include <sstream>
 #include <cdk/emitters/basic_postfix_emitter.h>
+#include <stack>
+#include <set>
 
 namespace udf {
 
@@ -13,7 +15,12 @@ namespace udf {
   class postfix_writer: public basic_ast_visitor {
     cdk::symbol_table<udf::symbol> &_symtab;
     cdk::basic_postfix_emitter &_pf;
-    int _lbl;
+    int _lbl; // label counter
+    std::stack<int> _forIni, _forStep, _forEnd; // for break/repeat
+    bool _inFunction, _inFunctionBody;
+    cdk::typename_type _lvalueType;
+    std::set<std::string> _functions_to_declare;
+    std::shared_ptr<udf::symbol> _function; // for keeping track of the current function and its arguments
 
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<udf::symbol> &symtab,
@@ -35,6 +42,10 @@ namespace udf {
       else
         oss << "_L" << lbl;
       return oss.str();
+    }
+
+    void error(int lineno, std::string s) {
+      std::cerr << "error: " << lineno << ": " << s << std::endl;
     }
 
   public:

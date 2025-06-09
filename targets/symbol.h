@@ -9,8 +9,10 @@ namespace udf {
   class symbol {
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
-    long _value; // hack!
+    int _value; // hack! - does it aborts the hack?
     bool _function;
+    int _offset = 0; // 0 (zero) means global variable/function
+
 
   public:
     symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) :
@@ -39,6 +41,13 @@ namespace udf {
     bool isFunction() const {
       return _function;
     }
+    int offset() const {
+      return _offset;
+    }
+    bool global() const {
+      return _offset == 0;
+    }
+
   };
 
   inline auto make_symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) {
