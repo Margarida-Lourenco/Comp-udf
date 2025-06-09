@@ -55,16 +55,16 @@
 %nonassoc tELIF tELSE
 
 %right '='
-%left '.'  /*should it be nonassoc? */
 %left tOR
 %left tAND
-%left tCONTRACT
 %right '~'
-%left tGE tLE tEQ tNE '>' '<'
+%left tNE tEQ
+%left '<' tLE tGE '>'
 %left '+' '-'
 %left '*' '/' '%'
+%left tCONTRACT   /*ask for an example here to make sure*/
+%left '.'
 %nonassoc tUNARY
-%nonassoc '[' ']'
 
 %type <node> stmt program return
 %type <node> declaration vardec fundef fundec argdec forvar iffalse
