@@ -14,12 +14,13 @@ namespace udf {
     bool _function;
     int _offset = 0; // 0 (zero) means global variable/function
     std::vector<std::shared_ptr<cdk::basic_type>> _argument_types;
+    bool _forward = false;
 
 
   public:
-    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) :
-      _qualifier(qualifier), _type(type), _name(name), _value(value) {
-    }
+    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value, bool forward = false, bool function = false) :
+        _qualifier(qualifier), _type(type), _name(name), _value(value), _function(function), _forward(forward) {}
+
 
     virtual ~symbol() {
       // EMPTY
@@ -59,6 +60,9 @@ namespace udf {
       return _offset == 0;
     }
 
+    bool forward() const {
+      return _forward;
+    }
 
     void set_argument_types(const std::vector<std::shared_ptr<cdk::basic_type>> &types) {
       _argument_types = types;
@@ -81,7 +85,7 @@ namespace udf {
 
   };
 
-  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value) {
-      return std::make_shared<symbol>(qualifier, type, name, value);
+  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value, bool forward = false, bool function = false) {
+      return std::make_shared<symbol>(qualifier, type, name, value, forward, function);
     }
 } // udf
