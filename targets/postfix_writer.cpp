@@ -529,17 +529,17 @@ void udf::postfix_writer::do_if_else_node(udf::if_else_node * const node, int lv
 //---------------------------------------------------------------------------
 
 void udf::postfix_writer::do_return_node(udf::return_node * const node, int lvl) {
-  /*ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
 
   // should not reach here without returning a value (if not void)
   if (_function->type()->name() != cdk::TYPE_VOID) {
-    node->retval()->accept(this, lvl + 2);
+    node->value()->accept(this, lvl + 2);
 
     if (_function->type()->name() == cdk::TYPE_INT || _function->type()->name() == cdk::TYPE_STRING
         || _function->type()->name() == cdk::TYPE_POINTER) {
       _pf.STFVAL32();
     } else if (_function->type()->name() == cdk::TYPE_DOUBLE) {
-      if (node->retval()->type()->name() == cdk::TYPE_INT) _pf.I2D();
+      if (node->value()->type()->name() == cdk::TYPE_INT) _pf.I2D();
       _pf.STFVAL64();
     } else if (_function->type()->name() == cdk::TYPE_TENSOR) {
       // "return" tensor 
@@ -550,7 +550,7 @@ void udf::postfix_writer::do_return_node(udf::return_node * const node, int lvl)
   }
 
   _pf.JMP(_currentBodyRetLabel);
-  _returnSeen = true;*/
+  _returnSeen = true;
 }
 
 void udf::postfix_writer::do_continue_node(udf::continue_node * const node, int lvl) {

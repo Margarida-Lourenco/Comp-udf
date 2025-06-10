@@ -18,9 +18,12 @@ namespace udf {
     int _lbl; // label counter
     std::stack<int> _forIni, _forStep, _forEnd; // for break/repeat
     bool _inFunction, _inFunctionBody;
+    bool _returnSeen; // when building a function
     cdk::typename_type _lvalueType;
     std::set<std::string> _functions_to_declare;
     std::shared_ptr<udf::symbol> _function; // for keeping track of the current function and its arguments
+    std::string _currentBodyRetLabel; // where to jump when a return occurs of an exclusive section ends
+
 
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<udf::symbol> &symtab,
