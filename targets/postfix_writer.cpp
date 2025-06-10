@@ -19,6 +19,39 @@ void udf::postfix_writer::do_data_node(cdk::data_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
+void udf::postfix_writer::processBinaryExpression(cdk::binary_operation_node * const node, int lvl) {
+  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
+
+  node->right()->accept(this, lvl + 2);
+  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
+
+  if (node->is_typed(cdk::TYPE_DOUBLE)) {
+    _pf.DCMP();
+    _pf.INT(0);
+  }
+}
+
+void udf::postfix_writer::processBinaryOperation(cdk::binary_operation_node *const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  node->left()->accept(this, lvl + 2);
+  if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
+    _pf.I2D();
+  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
+    auto type = cdk::reference_type::cast(node->type()); 
+  _pf.INT(type->referenced()->size());
+  _pf.MUL();  
+  } 
+
+  node->right()->accept(this, lvl + 2);
+  if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
+    _pf.I2D();
+  } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
+    auto type = cdk::reference_type::cast(node->type()); 
+    _pf.INT(type->referenced()->size());
+    _pf.MUL();  
+  }
+} 
+
 void udf::postfix_writer::do_not_node(cdk::not_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->argument()->accept(this, lvl);
@@ -109,47 +142,7 @@ void udf::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, 
 //---------------------------------------------------------------------------
 
 void udf::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3);
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_POINTER) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
-  node->right()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3); 
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_POINTER) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
+  processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DADD();
   else
@@ -157,129 +150,21 @@ void udf::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
 }
 
 void udf::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3);
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_POINTER) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
-  node->right()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3); 
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_POINTER) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
+  processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DSUB();
   else
     _pf.SUB();
 }
 void udf::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3);
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
-  node->right()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3); 
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
+  processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DMUL();
   else
     _pf.MUL();
 }
 void udf::postfix_writer::do_div_node(cdk::div_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3);
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
-  node->right()->accept(this, lvl + 2);
-  if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
-    _pf.INT(3); 
-    _pf.SHTL();
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_INT) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_DOUBLE) {
-    // not sure what to put in here
-  }
-  else if (node->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
-    // not sure what to put in here
-  }
-
+  processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DDIV();
   else
@@ -295,102 +180,54 @@ void udf::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
 
 void udf::postfix_writer::do_lt_node(cdk::lt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
-  }
-
+  processBinaryExpression(node, lvl + 2);
   _pf.LT();
 }
 void udf::postfix_writer::do_le_node(cdk::le_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
-  }
-  
+  processBinaryExpression(node, lvl + 2);
   _pf.LE();
 }
 void udf::postfix_writer::do_ge_node(cdk::ge_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
-  }
-  
+  processBinaryExpression(node, lvl + 2);
   _pf.GE();
 }
 void udf::postfix_writer::do_gt_node(cdk::gt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
-  }
-  
+  processBinaryExpression(node, lvl + 2);
   _pf.GT();
 }
 void udf::postfix_writer::do_ne_node(cdk::ne_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-  
-  // missing tensor cases here! 
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
+ 
+  if (node->left()->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
+    _pf.CALL("tensor_equals");
+    _pf.TRASH(4); // trash char pointer
   }
-
-  _pf.NE();
-
+  else{
+    processBinaryExpression(node, lvl + 2);
+    _pf.NE();
+  }
 }
+
 void udf::postfix_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl + 2);
-  if (node->left()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
 
-  node->right()->accept(this, lvl + 2);
-  if (node->right()->type()->name() == cdk::TYPE_INT && node->right()->type()->name() == cdk::TYPE_DOUBLE) _pf.I2D();
-  
-  // missing tensor cases here! 
-
-  if (node->is_typed(cdk::TYPE_DOUBLE)) {
-    _pf.DCMP();
-    _pf.INT(0);
+  if (node->left()->type()->name() == cdk::TYPE_TENSOR && node->right()->type()->name() == cdk::TYPE_TENSOR) {
+    _pf.CALL("tensor_equals");
+    _pf.TRASH(4); // trash char pointer
   }
-
-  _pf.EQ();
+  else{
+    processBinaryExpression(node, lvl + 2);
+    _pf.EQ();
+  }
 }
 
 //---------------------------------------------------------------------------

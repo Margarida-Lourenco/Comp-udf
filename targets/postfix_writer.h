@@ -36,6 +36,10 @@ namespace udf {
       os().flush();
     }
 
+  protected:
+    void processBinaryExpression(cdk::binary_operation_node *const node, int lvl);
+    void processBinaryOperation(cdk::binary_operation_node *const node, int lvl);
+
   private:
     /** Method used to generate sequential labels. */
     inline std::string mklbl(int lbl) {
