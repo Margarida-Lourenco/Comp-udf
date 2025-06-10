@@ -365,13 +365,16 @@ void udf::type_checker::do_return_node(udf::return_node *const node, int lvl) {
       }
 
       std::cout << "FUNCT TYPE " << cdk::to_string(_function->type()) << " --- " << ft << " -- " << ftype->name() << std::endl;
-      std::cout << "RETVAL TYPE " << cdk::to_string(node->value()->type()) << " --- " << rt << " -- " << cdk::to_string(rtype)
-          << std::endl;
+      std::cout << "RETVAL TYPE " << cdk::to_string(node->value()->type())
+                << " --- " << rt << " -- " << (rtype ? cdk::to_string(rtype) : "nullptr") << std::endl;
 
-      bool compatible = (ft == rt) && (rtype == nullptr || (rtype != nullptr && ftype && ftype->name() == rtype->name()));
-      if (!compatible)
-        throw std::string("wrong type for return expression (pointer expected).");
+      bool compatible = (ft == rt) && (rtype == nullptr || (ftype && ftype->name() == rtype->name()));
 
+      if (!compatible) {
+        auto null_ret = dynamic_cast<udf::nullptr_node *>(node->value());
+        if (!null_ret)
+          throw std::string("wrong type for return expression (pointer expected).");
+      }
     } else if (_function->is_typed(cdk::TYPE_TENSOR)) {
       auto ftype = std::dynamic_pointer_cast<cdk::tensor_type>(_function->type());
       auto rtype = std::dynamic_pointer_cast<cdk::tensor_type>(node->value()->type());
@@ -416,24 +419,25 @@ void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_n
         throw std::string("wrong type for initializer (string expected).");
       }
     } else if (node->is_typed(cdk::TYPE_POINTER)) {
-      //DAVID: FIXME: trouble!!!
-      if (!node->initializer()->is_typed(cdk::TYPE_POINTER)) {
-        auto in = dynamic_cast<cdk::literal_node<int>*>(node->initializer());
-        if (in == nullptr || in->value() != 0) throw std::string("wrong type for initializer (pointer expected).");
-      } 
-    } 
+        if (!node->initializer()->is_typed(cdk::TYPE_POINTER)) {
+          if (dynamic_cast<udf::nullptr_node *>(node->initializer())) {
+          } else {
+            throw std::string("wrong type for initializer (pointer expected).");
+          }
+        }
+      }
     else {
       throw std::string("unknown type for initializer.");
     }
   }
 
   const std::string &id = node->identifier();
-  auto symbol = udf::make_symbol(node->qualifier(), node->type(), id, 0);
+  auto symbol = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, false);
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
   } else {
     throw std::string("variable '" + id + "' redeclared");
-}
+  }
 }
 
 void udf::type_checker::do_nullptr_node(udf::nullptr_node *const node, int lvl) {
@@ -452,7 +456,7 @@ void udf::type_checker::do_function_call_node(udf::function_call_node *const nod
   if (symbol->is_typed(cdk::TYPE_STRUCT)) {
     // declare return variable for passing to function call
     const std::string return_var_name = "$return_" + id;
-    auto return_symbol = udf::make_symbol(symbol->qualifier(), symbol->type(), return_var_name, 0);
+    auto return_symbol = udf::make_symbol(symbol->qualifier(), symbol->type(), return_var_name, 0, false, false);
     if (_symtab.insert(return_var_name, return_symbol)) {
     } else {
       // if already declared, ignore new insertion
@@ -501,9 +505,66 @@ void udf::type_checker::do_index_node(udf::index_node *const node, int lvl) {
 }
 
 void udf::type_checker::do_function_definition_node(udf::function_definition_node *const node, int lvl) {
+  std::string id;
+
+  if (node->identifier() == "udf")
+    id = "_main";
+  else if (node->identifier() == "_main")
+    id = "._main";
+  else
+    id = node->identifier();
+
+  _inBlockReturnType = nullptr;
+
+  auto function = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, true);
+
+  std::vector<std::shared_ptr<cdk::basic_type>> argtypes;
+  for (size_t i = 0; i < node->arguments()->size(); ++i) {
+    argtypes.push_back(node->argument(i)->type());
+  }
+  function->set_argument_types(argtypes);
+
+  std::shared_ptr<udf::symbol> previous = _symtab.find(function->name());
+  if (previous) {
+    if (previous->forward()
+        && ((previous->qualifier() == tPUBLIC && node->qualifier() == tPUBLIC) ||
+            (previous->qualifier() == tPRIVATE && node->qualifier() == tPRIVATE))) {
+      _symtab.replace(function->name(), function);
+      _parent->set_new_symbol(function);
+    } else {
+      throw std::string("conflicting definition for '" + function->name() + "'");
+    }
+  } else {
+    _symtab.insert(function->name(), function);
+    _parent->set_new_symbol(function);
+  }
 }
 
 void udf::type_checker::do_function_declaration_node(udf::function_declaration_node *const node, int lvl) {
+  std::string id;
+
+  if (node->identifier() == "udf")
+    id = "_main";
+  else if (node->identifier() == "_main")
+    id = "._main";
+  else
+    id = node->identifier();
+
+  auto function = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, true);
+
+  std::vector<std::shared_ptr<cdk::basic_type>> argtypes;
+  for (size_t i = 0; i < node->arguments()->size(); ++i) {
+    argtypes.push_back(node->argument(i)->type());
+  }
+  function->set_argument_types(argtypes);
+
+  std::shared_ptr<udf::symbol> previous = _symtab.find(function->name());
+  if (previous) {
+    throw std::string("conflicting declaration for '" + function->name() + "'");
+  } else {
+    _symtab.insert(function->name(), function);
+    _parent->set_new_symbol(function);
+  }
 }
 
 void udf::type_checker::do_input_node(udf::input_node *const node, int lvl) {
