@@ -518,7 +518,6 @@ void udf::type_checker::do_sizeof_node(udf::sizeof_node *const node, int lvl) {
   ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
   node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
-  // TENSORS MISSING
 }
 
 void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, int lvl) {
@@ -535,30 +534,82 @@ void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, i
 }
 
 void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  node->values()->accept(this, lvl + 2);
+  
+  // keep track of the types of the values
+  std::vector < std::shared_ptr < cdk::basic_type >> types;
+  for (size_t i = 0; i < node->values()->size(); i++) {
+    auto value = dynamic_cast<cdk::expression_node *>(node->values()->node(i)); // casting because basic_node does not have type()
+    types.push_back(value->type());
+  }
+
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_TENSOR))); // there is no dims vector, had to improvise
 }
 
 void udf::type_checker::do_tensor_dim_node(udf::tensor_dim_node *const node, int lvl) {
-  // EMPTY
+  ASSERT_UNSPEC;
+  node->left()->accept(this, lvl + 2);
+  if (!node->left()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor dimension node");
+  }
+
+  node->argument()->accept(this, lvl + 2);
+  /*should it verify if the argument is valid in terms of size? */
+
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));  // dimensions of a tensor are size_t, which is 4 bytes
 }
 
 void udf::type_checker::do_tensor_dims_node(udf::tensor_dims_node *const node, int lvl) {
-  // EMPTY
+  ASSERT_UNSPEC;
+  node->left()->accept(this, lvl + 2);
+  if (!node->left()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor dimension node");
+  }
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(4, cdk::TYPE_INT)));  // pointer to an array of dimensions
 }
 
 void udf::type_checker::do_tensor_capacity_node(udf::tensor_capacity_node *const node, int lvl) {
-  // EMPTY
+  ASSERT_UNSPEC;
+  node->base()->accept(this, lvl + 2);
+  if (!node->base()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor dimension node");
+  }
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));  // number of cells
 }
 
 void udf::type_checker::do_tensor_rank_node(udf::tensor_rank_node *const node, int lvl) {
-  // EMPTY
+  ASSERT_UNSPEC;
+  node->base()->accept(this, lvl + 2);
+  if (!node->base()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor dimension node");
+  }
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));  // number of dimensions
 }
 
 void udf::type_checker::do_tensor_reshape_node(udf::tensor_reshape_node *const node, int lvl) {
-  // EMPTY
+  node->tensor()->accept(this, lvl + 2);
+  if (!node->tensor()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor reshape node");
+  }
+
+  std::vector<size_t> new_dims; 
+  for (size_t i = 0; i < node->new_dims().size(); i++) {
+    auto dim = static_cast<size_t>(node->new_dims()[i]);  // convert to size_t to match tensor type requirements
+    new_dims.push_back(dim);
+  }
+  node->type(cdk::tensor_type::create(new_dims)); // creates a new tensor type with the specified dimensions
 }
 
 void udf::type_checker::do_tensor_contraction_node(udf::tensor_contraction_node *const node, int lvl) {
-  // EMPTY
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if (!node->left()->is_typed(cdk::TYPE_TENSOR) || !node->right()->is_typed(cdk::TYPE_TENSOR)) {
+    throw std::string("tensor expression expected in tensor contraction node");
+  }
+  
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_TENSOR))); // there is no dims vector, had to improvise
 }
 
 void udf::type_checker::do_tensor_index_node(udf::tensor_index_node *const node, int lvl) {
