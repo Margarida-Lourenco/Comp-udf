@@ -32,9 +32,19 @@ void udf::postfix_writer::processBinaryExpression(cdk::binary_operation_node * c
   }
 }
 
+void udf::postfix_writer::processTensorBinaryOperation(cdk::binary_operation_node * const node, int lvl, const std::string &op, const std::string &scalar_op) {
+  if (!node->left()->is_typed(cdk::TYPE_TENSOR) || !node->right()->is_typed(cdk::TYPE_TENSOR)) {
+    _pf.CALL(scalar_op);
+    _pf.TRASH(4); // trash char pointer
+  }
+  else if (node->left()->is_typed(cdk::TYPE_TENSOR) && node->right()->is_typed(cdk::TYPE_TENSOR)) {
+    _pf.CALL(op);
+    _pf.TRASH(4); // trash char pointer
+  }
+}
+
 void udf::postfix_writer::processBinaryOperation(cdk::binary_operation_node *const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl + 2);
+
   if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
     _pf.I2D();
   } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
@@ -43,7 +53,6 @@ void udf::postfix_writer::processBinaryOperation(cdk::binary_operation_node *con
   _pf.MUL();  
   } 
 
-  node->right()->accept(this, lvl + 2);
   if (node->type()->name() == cdk::TYPE_DOUBLE && node->right()->type()->name() == cdk::TYPE_INT) {
     _pf.I2D();
   } else if (node->type()->name() == cdk::TYPE_POINTER && node->right()->type()->name() == cdk::TYPE_INT) {
@@ -143,33 +152,65 @@ void udf::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, 
 //---------------------------------------------------------------------------
 
 void udf::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if(node->is_typed(cdk::TYPE_TENSOR))
+    processTensorBinaryOperation(node, lvl, "tensor_add_scalar", "tensor_add");
+  else {
   processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DADD();
   else
     _pf.ADD();
+  }
 }
 
 void udf::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if(node->is_typed(cdk::TYPE_TENSOR))
+    processTensorBinaryOperation(node, lvl, "tensor_add_scalar", "tensor_add");
+  else {
   processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DSUB();
   else
     _pf.SUB();
+  }
 }
 void udf::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if(node->is_typed(cdk::TYPE_TENSOR))
+    processTensorBinaryOperation(node, lvl, "tensor_add_scalar", "tensor_add");
+  else {
   processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DMUL();
   else
     _pf.MUL();
+  }
 }
 void udf::postfix_writer::do_div_node(cdk::div_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if(node->is_typed(cdk::TYPE_TENSOR))
+    processTensorBinaryOperation(node, lvl, "tensor_add_scalar", "tensor_add");
+  else {
   processBinaryOperation(node, lvl);
   if (node->is_typed(cdk::TYPE_DOUBLE))
     _pf.DDIV();
   else
     _pf.DIV();
+  }
 }
 
 void udf::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
@@ -558,13 +599,13 @@ void udf::postfix_writer::do_function_call_node(udf::function_call_node * const 
     _pf.TRASH(argsSize);
   }
 
-  if (symbol->is_typed(cdk::TYPE_INT) || symbol->is_typed(cdk::TYPE_POINTER) || symbol->is_typed(cdk::TYPE_STRING)) {
+  if (symbol->is_typed(cdk::TYPE_INT) || symbol->is_typed(cdk::TYPE_POINTER) || symbol->is_typed(cdk::TYPE_STRING) || symbol->is_typed(cdk::TYPE_TENSOR)) {
     _pf.LDFVAL32();
   } else if (symbol->is_typed(cdk::TYPE_DOUBLE)) {
     _pf.LDFVAL64();
   } else {
-    // cannot happer!
-    
+    std::cerr << "FATAL: " << node->lineno() << ": function call returns unknown type" << std::endl;
+    return;
   }
 }
 
@@ -700,6 +741,7 @@ void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node
 }
 
 void udf::postfix_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+
 }
 
 void udf::postfix_writer::do_tensor_dim_node(udf::tensor_dim_node * const node, int lvl) {

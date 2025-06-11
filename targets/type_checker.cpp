@@ -522,7 +522,7 @@ void udf::type_checker::do_function_definition_node(udf::function_definition_nod
 
   _inBlockReturnType = nullptr;
 
-  auto function = udf::make_symbol(node->qualifier(), node->type(), id, false, true);
+  auto function = udf::make_symbol(node->qualifier(), node->type(), id, true, true);
 
   std::vector<std::shared_ptr<cdk::basic_type>> argtypes;
   for (size_t i = 0; i < node->arguments()->size(); ++i) {

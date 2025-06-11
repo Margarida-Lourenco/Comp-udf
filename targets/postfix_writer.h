@@ -43,6 +43,8 @@ namespace udf {
   protected:
     void processBinaryExpression(cdk::binary_operation_node *const node, int lvl);
     void processBinaryOperation(cdk::binary_operation_node *const node, int lvl);
+    void processTensorBinaryOperation(cdk::binary_operation_node *const node, int lvl, const std::string &op,
+                                      const std::string &scalar_op);
 
   private:
     /** Method used to generate sequential labels. */
