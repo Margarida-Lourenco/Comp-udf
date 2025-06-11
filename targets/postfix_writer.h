@@ -19,6 +19,7 @@ namespace udf {
     std::stack<int> _forIni, _forStep, _forEnd; // for break/repeat
     bool _inFunction, _inFunctionBody, _inFunctionArgs; // flags to control the context
     bool _returnSeen; // when building a function
+    bool _errors;
     int _offset;
     cdk::typename_type _lvalueType;
     std::set<std::string> _functions_to_declare;
@@ -30,8 +31,8 @@ namespace udf {
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<udf::symbol> &symtab,
                    cdk::basic_postfix_emitter &pf) :
         basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0),
-        _inFunction(false), _inFunctionBody(false), _inFunctionArgs(false), _returnSeen(false), _offset(0),
-        _lvalueType(cdk::TYPE_VOID), _function(nullptr), _currentBodyRetLabel("") {
+        _inFunction(false), _inFunctionBody(false), _inFunctionArgs(false), _returnSeen(false), _errors(false),
+        _offset(0), _lvalueType(cdk::TYPE_VOID), _function(nullptr), _currentBodyRetLabel("") {
     }
 
   public:

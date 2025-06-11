@@ -408,51 +408,115 @@ void udf::postfix_writer::do_break_node(udf::break_node * const node, int lvl) {
 }
 
 void udf::postfix_writer::do_variable_declaration_node(udf::variable_declaration_node * const node, int lvl) {
-  /*ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
 
-  // create a new symbol for the variable
-  cdk::symbol *sym = _symtab.find(node->identifier());
-  if (sym == nullptr) {
-    sym = new cdk::symbol(node->identifier(), node->type(), node->qualifier());
-    _symtab.insert(sym);
-  } else {
-    error(node->lineno(), "redeclaration of variable '" + node->identifier() + "'");
-  }
+  auto id = node->identifier();
 
-  // store the symbol in the current function
+  std::cout << "INITIAL OFFSET: " << _offset << std::endl;
+
+  // type size?
+  int offset = 0, typesize = node->type()->size(); // in bytes
+  std::cout << "ARG: " << id << ", " << typesize << std::endl;
   if (_inFunctionBody) {
-    _currentFunction->add_symbol(sym);
+    std::cout << "IN BODY" << std::endl;
+    _offset -= typesize;
+    offset = _offset;
+  } else if (_inFunctionArgs) {
+    std::cout << "IN ARGS" << std::endl;
+    offset = _offset;
+    _offset += typesize;
   } else {
-    _globalSymbols.push_back(sym);
+    std::cout << "GLOBAL!" << std::endl;
+    offset = 0; // global variable
+  }
+  std::cout << "OFFSET: " << id << ", " << offset << std::endl;
+
+  auto symbol = new_symbol();
+  if (symbol) {
+    symbol->set_offset(offset);
+    reset_new_symbol();
   }
 
-  // initialize the variable
-  if (node->initializer()) {
-    node->initializer()->accept(this, lvl + 2);
-    _pf.STINT(); // store the value at address
+  if (_inFunctionBody) {
+    // if we are dealing with local variables, then no action is needed
+    // unless an initializer exists
+    if (node->initializer()) {
+      node->initializer()->accept(this, lvl);
+      if (node->is_typed(cdk::TYPE_INT) || node->is_typed(cdk::TYPE_STRING) || node->is_typed(cdk::TYPE_POINTER)) {
+        _pf.LOCAL(symbol->offset());
+        _pf.STINT();
+      } else if (node->is_typed(cdk::TYPE_DOUBLE)) {
+        if (node->initializer()->is_typed(cdk::TYPE_INT))
+          _pf.I2D();
+        _pf.LOCAL(symbol->offset());
+        _pf.STDOUBLE();
+      } else if (node->is_typed(cdk::TYPE_TENSOR)) {
+        // what are we supose to do with tensors?
+      } else {
+        std::cerr << "cannot initialize" << std::endl;
+      }
+    }
   } else {
-    _pf.DATA(); // variables are all global and live in DATA
-    _pf.ALIGN(); // make sure we are aligned
-    _pf.LABEL(sym->name()); // name variable location
-    reset_new_symbol();
-    _pf.SINT(0); // initialize it to 0 (zero)
-    _pf.TEXT(); // return to the TEXT segment
+    if (!_function) {
+      if (node->initializer() == nullptr) {
+        _pf.BSS();
+        _pf.ALIGN();
+        _pf.LABEL(id);
+        _pf.SALLOC(typesize);
+      } else {
+
+        if (node->is_typed(cdk::TYPE_INT) || node->is_typed(cdk::TYPE_DOUBLE) || node->is_typed(cdk::TYPE_POINTER)) {
+          if (node->constant()) {
+            _pf.RODATA();
+          } else {
+            _pf.DATA();
+          }
+          _pf.ALIGN();
+          _pf.LABEL(id);
+
+          if (node->is_typed(cdk::TYPE_INT)) {
+            node->initializer()->accept(this, lvl);
+          } else if (node->is_typed(cdk::TYPE_POINTER)) {
+            node->initializer()->accept(this, lvl);
+          } else if (node->is_typed(cdk::TYPE_DOUBLE)) {
+            if (node->initializer()->is_typed(cdk::TYPE_DOUBLE)) {
+              node->initializer()->accept(this, lvl);
+            } else if (node->initializer()->is_typed(cdk::TYPE_INT)) {
+              cdk::integer_node *dclini = dynamic_cast<cdk::integer_node*>(node->initializer());
+              cdk::double_node ddi(dclini->lineno(), dclini->value());
+              ddi.accept(this, lvl);
+            } else {
+              std::cerr << node->lineno() << ": '" << id << "' has bad initializer for real value\n";
+              _errors = true;
+            }
+          }
+        } else if (node->is_typed(cdk::TYPE_STRING)) {
+          if (node->constant()) {
+            int litlbl;
+            // HACK!!! string literal initializers must be emitted before the string identifier
+            _pf.RODATA();
+            _pf.ALIGN();
+            _pf.LABEL(mklbl(litlbl = ++_lbl));
+            _pf.SSTRING(dynamic_cast<cdk::string_node*>(node->initializer())->value());
+            _pf.ALIGN();
+            _pf.LABEL(id);
+            _pf.SADDR(mklbl(litlbl));
+          } else {
+            _pf.DATA();
+            _pf.ALIGN();
+            _pf.LABEL(id);
+            node->initializer()->accept(this, lvl);
+          }
+        } else {
+          std::cerr << node->lineno() << ": '" << id << "' has unexpected initializer\n";
+          _errors = true;
+        }
+
+      }
+
+    }
   }
-  _pf.ADDR(sym->name()); // push the address of the variable
-  if (node->type()->name() == cdk::TYPE_INT || node->type()->name() == cdk::TYPE_STRING
-      || node->type()->name() == cdk::TYPE_POINTER) {
-    _pf.STFVAL32(); // store the address in the function's value
-  } else if (node->type()->name() == cdk::TYPE_DOUBLE) {
-    _pf.STFVAL64(); // store the address in the function's value
-  } else if (node->type()->name() == cdk::TYPE_TENSOR) {
-    // "declare" tensor 
-    // TODO
-  } else {
-    std::cerr << node->lineno() << ": should not happen: unknown variable type" << std::endl;
-  }
-  _pf.TRASH(4); // delete the address of the variable
-  _pf.TRASH(4); // delete the value of the variable
-  */
+  
 }
 
 void udf::postfix_writer::do_block_node(udf::block_node * const node, int lvl) {
@@ -529,13 +593,11 @@ void udf::postfix_writer::do_function_definition_node(udf::function_definition_n
   _symtab.push(); // scope of args
 
   if (node->arguments()->size() > 0) {
-    _inFunctionArgs = true; //FIXME really needed?
     for (size_t ix = 0; ix < node->arguments()->size(); ix++) {
       cdk::basic_node *arg = node->arguments()->node(ix);
       if (arg == nullptr) break; // this means an empty sequence of arguments
       arg->accept(this, 0); // the function symbol is at the top of the stack
     }
-    _inFunctionArgs = false; //FIXME really needed?
   }
 
   _pf.TEXT();
@@ -588,7 +650,7 @@ void udf::postfix_writer::do_function_declaration_node(udf::function_declaration
 }
 
 void udf::postfix_writer::do_index_node(udf::index_node * const node, int lvl) {
-/*   ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
 
   if (node->base()) {
     node->base()->accept(this, lvl);
@@ -600,9 +662,9 @@ void udf::postfix_writer::do_index_node(udf::index_node * const node, int lvl) {
     }
   }
   node->index()->accept(this, lvl);
-  _pf.INT(3);
-  _pf.SHTL();
-  _pf.ADD(); // add pointer and index */
+  _pf.INT(node->type()->size()); 
+  _pf.MUL();                     
+  _pf.ADD();
 }
 
 void udf::postfix_writer::do_input_node(udf::input_node * const node, int lvl) {

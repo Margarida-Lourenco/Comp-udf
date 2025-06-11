@@ -56,6 +56,9 @@ namespace udf {
     int offset() const {
       return _offset;
     }
+    void set_offset(int offset) {
+      _offset = offset;
+    }
     bool global() const {
       return _offset == 0;
     }
