@@ -425,7 +425,13 @@ void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_n
             throw std::string("wrong type for initializer (pointer expected).");
           }
         }
-      }
+    } /* else if (node->is_typed(cdk::TYPE_TENSOR)) {
+        auto ftype = std::dynamic_pointer_cast<cdk::tensor_type>(node->type());
+        auto rtype = std::dynamic_pointer_cast<cdk::tensor_type>(node->initializer()->type());
+        if (!ftype || !rtype || ftype->dims() != rtype->dims()) {
+          throw std::string("wrong type for initializer (tensor with matching dimensions expected).");
+        }
+      } */
     else {
       throw std::string("unknown type for initializer.");
     }
