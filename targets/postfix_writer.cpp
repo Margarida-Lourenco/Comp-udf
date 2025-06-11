@@ -322,6 +322,14 @@ void udf::postfix_writer::do_evaluation_node(udf::evaluation_node * const node, 
     _pf.TRASH(4); // delete the evaluated value
   } else if (node->argument()->is_typed(cdk::TYPE_STRING)) {
     _pf.TRASH(4); // delete the evaluated value's address
+  } else if (node->argument()->is_typed(cdk::TYPE_DOUBLE)) {
+    _pf.TRASH(8); // delete the evaluated value
+  } else if (node->argument()->is_typed(cdk::TYPE_POINTER)) {
+    _pf.TRASH(4); // delete the evaluated value's address
+  } else if (node->argument()->is_typed(cdk::TYPE_TENSOR)) {
+    _pf.TRASH(4); // delete the evaluated value's address
+  } else if (node->argument()->is_typed(cdk::TYPE_VOID)) {
+    // do nothing, void expression
   } else {
     std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
     exit(1);
@@ -603,6 +611,8 @@ void udf::postfix_writer::do_function_call_node(udf::function_call_node * const 
     _pf.LDFVAL32();
   } else if (symbol->is_typed(cdk::TYPE_DOUBLE)) {
     _pf.LDFVAL64();
+  } else if (symbol->is_typed(cdk::TYPE_VOID)) {
+    // do nothing, no value to return
   } else {
     std::cerr << "FATAL: " << node->lineno() << ": function call returns unknown type" << std::endl;
     return;
