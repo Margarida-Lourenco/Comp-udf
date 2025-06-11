@@ -4,6 +4,7 @@
 #include <cdk/types/types.h>
 #include "targets/type_checker.h"
 #include "targets/postfix_writer.h"
+#include "targets/frame_size_calculator.h"
 #include "targets/symbol.h"
 #include ".auto/all_nodes.h"  // all_nodes.h is automatically generated
 #include "udf_parser.tab.h"
@@ -473,14 +474,14 @@ void udf::postfix_writer::do_nullptr_node(udf::nullptr_node * const node, int lv
 }
 
 void udf::postfix_writer::do_function_call_node(udf::function_call_node * const node, int lvl) {
-  /*ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
 
   auto symbol = _symtab.find(node->identifier());
 
   size_t argsSize = 0;
-  if (node->arguments()->size() > 0) {
-    for (int ax = node->arguments()->size() - 1; ax >= 0; ax--) {
-      cdk::expression_node *arg = dynamic_cast<cdk::expression_node*>(node->arguments()->node(ax));
+  if (node->args()->size() > 0) {
+    for (int ax = node->args()->size() - 1; ax >= 0; ax--) {
+      cdk::expression_node *arg = dynamic_cast<cdk::expression_node*>(node->args()->node(ax));
       arg->accept(this, lvl + 2);
       if (symbol->argument_is_typed(ax, cdk::TYPE_DOUBLE) && arg->is_typed(cdk::TYPE_INT)) {
         _pf.I2D();
@@ -500,7 +501,7 @@ void udf::postfix_writer::do_function_call_node(udf::function_call_node * const 
   } else {
     // cannot happer!
     
-  }*/
+  }
 }
 
 void udf::postfix_writer::do_address_node(udf::address_node * const node, int lvl) {
@@ -510,9 +511,80 @@ void udf::postfix_writer::do_address_node(udf::address_node * const node, int lv
 }
 
 void udf::postfix_writer::do_function_definition_node(udf::function_definition_node * const node, int lvl) {
+
+  if (_inFunctionBody || _inFunctionArgs) {
+    error(node->lineno(), "cannot define function in body or in arguments");
+    return;
+  }
+  ASSERT_SAFE_EXPRESSIONS;
+
+  // remember symbol so that args and body know
+  _function = new_symbol();
+  _functions_to_declare.erase(_function->name());  // just in case
+  reset_new_symbol();
+
+  _currentBodyRetLabel = mklbl(++_lbl);
+
+  _offset = 8; // prepare for arguments (4: remember to account for return address)
+  _symtab.push(); // scope of args
+
+  if (node->arguments()->size() > 0) {
+    _inFunctionArgs = true; //FIXME really needed?
+    for (size_t ix = 0; ix < node->arguments()->size(); ix++) {
+      cdk::basic_node *arg = node->arguments()->node(ix);
+      if (arg == nullptr) break; // this means an empty sequence of arguments
+      arg->accept(this, 0); // the function symbol is at the top of the stack
+    }
+    _inFunctionArgs = false; //FIXME really needed?
+  }
+
+  _pf.TEXT();
+  _pf.ALIGN();
+  if (node->qualifier() == tPUBLIC) _pf.GLOBAL(_function->name(), _pf.FUNC());
+  _pf.LABEL(_function->name());
+
+  // compute stack size to be reserved for local variables
+  frame_size_calculator lsc(_compiler, _symtab, _function);
+  node->accept(&lsc, lvl);
+  _pf.ENTER(lsc.localsize()); // total stack size reserved for local variables
+
+  _offset = 0; // prepare for local variable
+
+  // the following flag is a slight hack: it won't work with nested functions
+  _inFunctionBody = true;
+  os() << "        ;; before body " << std::endl;
+  node->block()->accept(this, lvl + 4); // block has its own scope
+  os() << "        ;; after body " << std::endl;
+  _inFunctionBody = false;
+  _returnSeen = false;
+
+  _pf.LABEL(_currentBodyRetLabel);
+  _pf.LEAVE();
+  _pf.RET();
+
+  _symtab.pop(); // scope of arguments
+
+  if (node->identifier() == "udf") {
+    // declare external functions
+    for (std::string s : _functions_to_declare)
+      _pf.EXTERN(s);
+  }
 }
 
 void udf::postfix_writer::do_function_declaration_node(udf::function_declaration_node * const node, int lvl) {
+  
+  if (_inFunctionBody || _inFunctionArgs) {
+    error(node->lineno(), "cannot declare function in body or in args");
+    return;
+  }
+
+  ASSERT_SAFE_EXPRESSIONS;
+
+  if (!new_symbol()) return;
+
+  auto function = new_symbol();
+  _functions_to_declare.insert(function->name());
+  reset_new_symbol();
 }
 
 void udf::postfix_writer::do_index_node(udf::index_node * const node, int lvl) {

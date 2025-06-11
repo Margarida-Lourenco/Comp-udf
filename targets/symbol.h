@@ -10,7 +10,7 @@ namespace udf {
     int _qualifier;
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
-    int _value; // hack! - does it aborts the hack?
+    long _value; // hack! 
     bool _function;
     int _offset = 0; // 0 (zero) means global variable/function
     std::vector<std::shared_ptr<cdk::basic_type>> _argument_types;
@@ -18,8 +18,8 @@ namespace udf {
 
 
   public:
-    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value, bool forward = false, bool function = false) :
-        _qualifier(qualifier), _type(type), _name(name), _value(value), _function(function), _forward(forward) {}
+    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool function,  bool forward = false) :
+        _qualifier(qualifier), _type(type), _name(name), _value(0), _function(function),  _forward(forward){}
 
 
     virtual ~symbol() {
@@ -85,7 +85,7 @@ namespace udf {
 
   };
 
-  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, long value, bool forward = false, bool function = false) {
-      return std::make_shared<symbol>(qualifier, type, name, value, forward, function);
+  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool function,  bool forward = false) {
+      return std::make_shared<symbol>(qualifier, type, name, function, forward);
     }
 } // udf

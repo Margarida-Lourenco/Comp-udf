@@ -17,8 +17,9 @@ namespace udf {
     cdk::basic_postfix_emitter &_pf;
     int _lbl; // label counter
     std::stack<int> _forIni, _forStep, _forEnd; // for break/repeat
-    bool _inFunction, _inFunctionBody;
+    bool _inFunction, _inFunctionBody, _inFunctionArgs; // flags to control the context
     bool _returnSeen; // when building a function
+    int _offset;
     cdk::typename_type _lvalueType;
     std::set<std::string> _functions_to_declare;
     std::shared_ptr<udf::symbol> _function; // for keeping track of the current function and its arguments
@@ -28,7 +29,9 @@ namespace udf {
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<udf::symbol> &symtab,
                    cdk::basic_postfix_emitter &pf) :
-        basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0) {
+        basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0),
+        _inFunction(false), _inFunctionBody(false), _inFunctionArgs(false), _returnSeen(false), _offset(0),
+        _lvalueType(cdk::TYPE_VOID), _function(nullptr), _currentBodyRetLabel("") {
     }
 
   public:

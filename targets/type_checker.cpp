@@ -432,7 +432,7 @@ void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_n
   }
 
   const std::string &id = node->identifier();
-  auto symbol = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, false);
+  auto symbol = udf::make_symbol(node->qualifier(), node->type(), id, false, false);
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
   } else {
@@ -456,7 +456,7 @@ void udf::type_checker::do_function_call_node(udf::function_call_node *const nod
   if (symbol->is_typed(cdk::TYPE_STRUCT)) {
     // declare return variable for passing to function call
     const std::string return_var_name = "$return_" + id;
-    auto return_symbol = udf::make_symbol(symbol->qualifier(), symbol->type(), return_var_name, 0, false, false);
+    auto return_symbol = udf::make_symbol(symbol->qualifier(), symbol->type(), return_var_name, false, false);
     if (_symtab.insert(return_var_name, return_symbol)) {
     } else {
       // if already declared, ignore new insertion
@@ -516,7 +516,7 @@ void udf::type_checker::do_function_definition_node(udf::function_definition_nod
 
   _inBlockReturnType = nullptr;
 
-  auto function = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, true);
+  auto function = udf::make_symbol(node->qualifier(), node->type(), id, false, true);
 
   std::vector<std::shared_ptr<cdk::basic_type>> argtypes;
   for (size_t i = 0; i < node->arguments()->size(); ++i) {
@@ -550,7 +550,7 @@ void udf::type_checker::do_function_declaration_node(udf::function_declaration_n
   else
     id = node->identifier();
 
-  auto function = udf::make_symbol(node->qualifier(), node->type(), id, 0, false, true);
+  auto function = udf::make_symbol(node->qualifier(), node->type(), id, true, true);
 
   std::vector<std::shared_ptr<cdk::basic_type>> argtypes;
   for (size_t i = 0; i < node->arguments()->size(); ++i) {
