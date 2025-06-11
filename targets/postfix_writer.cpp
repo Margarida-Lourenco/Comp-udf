@@ -644,11 +644,13 @@ void udf::postfix_writer::do_function_definition_node(udf::function_definition_n
   _symtab.push(); // scope of args
 
   if (node->arguments()->size() > 0) {
+    _inFunctionArgs = true;
     for (size_t ix = 0; ix < node->arguments()->size(); ix++) {
       cdk::basic_node *arg = node->arguments()->node(ix);
       if (arg == nullptr) break; // this means an empty sequence of arguments
       arg->accept(this, 0); // the function symbol is at the top of the stack
     }
+    _inFunctionArgs = false;
   }
 
   _pf.TEXT();
