@@ -441,13 +441,13 @@ void udf::type_checker::do_variable_declaration_node(udf::variable_declaration_n
             throw std::string("wrong type for initializer (pointer expected).");
           }
         }
-    } /* else if (node->is_typed(cdk::TYPE_TENSOR)) {
+    } else if (node->is_typed(cdk::TYPE_TENSOR)) {
         auto ftype = std::dynamic_pointer_cast<cdk::tensor_type>(node->type());
         auto rtype = std::dynamic_pointer_cast<cdk::tensor_type>(node->initializer()->type());
         if (!ftype || !rtype || ftype->dims() != rtype->dims()) {
           throw std::string("wrong type for initializer (tensor with matching dimensions expected).");
         }
-      } */
+      } 
     else {
       throw std::string("unknown type for initializer.");
     }
@@ -613,7 +613,7 @@ void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, i
   else if (node->argument()->is_typed(cdk::TYPE_UNSPEC)) {
     node->argument()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
   } 
-  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_UNSPEC)));
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_INT)));
 }
 
 void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {

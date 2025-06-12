@@ -292,25 +292,30 @@ void udf::postfix_writer::do_variable_node(cdk::variable_node * const node, int 
 void udf::postfix_writer::do_rvalue_node(cdk::rvalue_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->lvalue()->accept(this, lvl);
-  _pf.LDINT(); // depends on type size
+  if (node->type()->name() == cdk::TYPE_DOUBLE) {
+    _pf.LDDOUBLE();
+  } else {
+    // integers, pointers, and strings
+    _pf.LDINT();
+  }
 }
 
 void udf::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->rvalue()->accept(this, lvl); // determine the new value
-  _pf.DUP32();
-  if (new_symbol() == nullptr) {
-    node->lvalue()->accept(this, lvl); // where to store the value
+  node->rvalue()->accept(this, lvl + 2);
+  if (node->type()->name() == cdk::TYPE_DOUBLE) {
+    if (node->rvalue()->type()->name() == cdk::TYPE_INT) _pf.I2D();
+    _pf.DUP64();
   } else {
-    _pf.DATA(); // variables are all global and live in DATA
-    _pf.ALIGN(); // make sure we are aligned
-    _pf.LABEL(new_symbol()->name()); // name variable location
-    reset_new_symbol();
-    _pf.SINT(0); // initialize it to 0 (zero)
-    _pf.TEXT(); // return to the TEXT segment
-    node->lvalue()->accept(this, lvl);  //DAVID: bah!
+    _pf.DUP32();
   }
-  _pf.STINT(); // store the value at address
+
+  node->lvalue()->accept(this, lvl);
+  if (node->type()->name() == cdk::TYPE_DOUBLE) {
+    _pf.STDOUBLE();
+  } else {
+    _pf.STINT();
+  }
 }
 
 //---------------------------------------------------------------------------
@@ -744,6 +749,11 @@ void udf::postfix_writer::do_sizeof_node(udf::sizeof_node * const node, int lvl)
 
 void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+
+  if (!node->is_typed(cdk::TYPE_POINTER)) {
+    throw std::string("trying to assign objects operator to a non pointer variable");
+  } 
+
   node->argument()->accept(this, lvl);
   auto type = cdk::reference_type::cast(node->type()); 
   _pf.INT(type->referenced()->size());
@@ -753,7 +763,17 @@ void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node
 }
 
 void udf::postfix_writer::do_tensor_node(udf::tensor_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
 
+  if (!_function) {
+    node->values()->accept(this, lvl + 2);
+  } else {
+    for (size_t i = 0; i < node->values()->size(); i++) {
+      auto value = dynamic_cast<cdk::expression_node *>(node->values()->node(i));
+      if (value == nullptr) break; // this means an empty sequence of values
+      value->accept(this, lvl + 2);
+    }
+  }
 }
 
 void udf::postfix_writer::do_tensor_dim_node(udf::tensor_dim_node * const node, int lvl) {
