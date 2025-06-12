@@ -223,22 +223,7 @@ void udf::type_checker::do_assignment_node(cdk::assignment_node *const node, int
 
     // Check pointer level
     if (node->rvalue()->is_typed(cdk::TYPE_POINTER)) {
-      // Compare pointer levels and referenced types
-      auto ltype = node->lvalue()->type();
-      auto rtype = node->rvalue()->type();
-      int llevel = 0, rlevel = 0;
-      while (ltype->name() == cdk::TYPE_POINTER) {
-        llevel++;
-        ltype = cdk::reference_type::cast(ltype)->referenced();
-      }
-      while (rtype->name() == cdk::TYPE_POINTER) {
-        rlevel++;
-        rtype = cdk::reference_type::cast(rtype)->referenced();
-      }
-      // Levels and base types must match
-      if (llevel != rlevel || ltype->name() != rtype->name()) {
-        throw std::string("pointer assignment: incompatible pointer levels or base types");
-      }
+      
       node->type(node->rvalue()->type());
     } else if (node->rvalue()->is_typed(cdk::TYPE_INT)) {
       // Check that the integer is a literal and that it is zero
@@ -271,7 +256,6 @@ void udf::type_checker::do_assignment_node(cdk::assignment_node *const node, int
     }
     
   } else if (node->lvalue()->is_typed(cdk::TYPE_DOUBLE)) {
-
     if (node->rvalue()->is_typed(cdk::TYPE_DOUBLE) || node->rvalue()->is_typed(cdk::TYPE_INT)) {
       node->type(cdk::primitive_type::create(8, cdk::TYPE_DOUBLE));
     } else if (node->rvalue()->is_typed(cdk::TYPE_UNSPEC)) {
@@ -613,7 +597,7 @@ void udf::type_checker::do_stack_alloc_node(udf::stack_alloc_node *const node, i
   else if (node->argument()->is_typed(cdk::TYPE_UNSPEC)) {
     node->argument()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
   } 
-  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_INT)));
+  node->type(cdk::reference_type::create(4, cdk::primitive_type::create(0, cdk::TYPE_UNSPEC)));
 }
 
 void udf::type_checker::do_tensor_node(udf::tensor_node *const node, int lvl) {

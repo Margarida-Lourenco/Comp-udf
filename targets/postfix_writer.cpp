@@ -753,9 +753,9 @@ void udf::postfix_writer::do_stack_alloc_node(udf::stack_alloc_node * const node
   if (!node->is_typed(cdk::TYPE_POINTER)) {
     throw std::string("trying to assign objects operator to a non pointer variable");
   } 
+  auto type = cdk::reference_type::cast(node->type());
 
-  node->argument()->accept(this, lvl);
-  auto type = cdk::reference_type::cast(node->type()); 
+  node->argument()->accept(this, lvl); 
   _pf.INT(type->referenced()->size());
   _pf.MUL();           
   _pf.ALLOC();           
