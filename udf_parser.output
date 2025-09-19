@@ -1,0 +1,4882 @@
+Terminals unused in grammar
+
+    tPRIVATE
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: declarations
+
+    2 data_type: tTYPE_STRING
+    3          | tTYPE_INT
+    4          | tTYPE_REAL
+    5          | tTYPE_TENSOR '<' dims '>'
+    6          | tTYPE_POINTER '<' data_type '>'
+    7          | tTYPE_POINTER '<' tTYPE_AUTO '>'
+
+    8 void_type: tTYPE_VOID
+
+    9 dims: tINTEGER
+   10     | dims ',' tINTEGER
+
+   11 opt_initializer: ε
+   12                | '=' expr
+
+   13 declarations: declaration
+   14             | declarations declaration
+
+   15 declaration: vardec ';'
+   16            | fundef
+   17            | fundec
+
+   18 opt_vardecs: ε
+   19            | vardecs
+
+   20 vardecs: vardec ';'
+   21        | vardecs vardec ';'
+
+   22 vardec: tFORWARD data_type tIDENTIFIER
+   23       | tPUBLIC data_type tIDENTIFIER opt_initializer
+   24       | data_type tIDENTIFIER opt_initializer
+   25       | tPUBLIC tTYPE_AUTO tIDENTIFIER '=' expr
+   26       | tTYPE_AUTO tIDENTIFIER '=' expr
+
+   27 fundec: data_type tIDENTIFIER '(' argdecs ')'
+   28       | tFORWARD data_type tIDENTIFIER '(' argdecs ')'
+   29       | tPUBLIC data_type tIDENTIFIER '(' argdecs ')'
+   30       | tTYPE_AUTO tIDENTIFIER '(' argdecs ')'
+   31       | tFORWARD tTYPE_AUTO tIDENTIFIER '(' argdecs ')'
+   32       | tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')'
+   33       | void_type tIDENTIFIER '(' argdecs ')'
+   34       | tFORWARD void_type tIDENTIFIER '(' argdecs ')'
+   35       | tPUBLIC void_type tIDENTIFIER '(' argdecs ')'
+
+   36 fundef: data_type tIDENTIFIER '(' argdecs ')' block
+   37       | tPUBLIC data_type tIDENTIFIER '(' argdecs ')' block
+   38       | tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block
+   39       | tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block
+   40       | void_type tIDENTIFIER '(' argdecs ')' block
+   41       | tPUBLIC void_type tIDENTIFIER '(' argdecs ')' block
+
+   42 argdecs: ε
+   43        | argdec
+   44        | argdecs ',' argdec
+
+   45 argdec: data_type tIDENTIFIER
+
+   46 block: '{' opt_vardecs opt_stmts '}'
+
+   47 opt_stmts: ε
+   48          | stmts
+
+   49 stmts: stmt
+   50      | stmts stmt
+
+   51 stmt: expr ';'
+   52     | tBREAK
+   53     | tCONTINUE
+   54     | return
+   55     | tWRITE exprs ';'
+   56     | tWRITELN exprs ';'
+   57     | tFOR '(' opt_forinit ';' opt_exprs ';' opt_exprs ')' stmt
+   58     | tIF '(' expr ')' stmt
+   59     | tIF '(' expr ')' stmt iffalse
+   60     | block
+
+   61 iffalse: tELSE stmt
+   62        | tELIF '(' expr ')' stmt
+   63        | tELIF '(' expr ')' stmt iffalse
+
+   64 opt_forinit: forvars
+   65            | opt_exprs
+
+   66 forvar: data_type tIDENTIFIER '=' expr
+
+   67 forvars: forvar
+   68        | forvars ',' forvar
+
+   69 return: tRETURN ';'
+   70       | tRETURN expr ';'
+
+   71 opt_exprs: ε
+   72          | exprs
+
+   73 expr: non_tensor_expr
+   74     | tensor_expr
+
+   75 non_tensor_expr: tINTEGER
+   76                | string
+   77                | tREAL
+   78                | tNULLPTR
+   79                | '-' expr
+   80                | '+' expr
+   81                | '~' expr
+   82                | expr '+' expr
+   83                | expr '-' expr
+   84                | expr '*' expr
+   85                | expr '/' expr
+   86                | expr '%' expr
+   87                | expr tAND expr
+   88                | expr tOR expr
+   89                | expr '<' expr
+   90                | expr '>' expr
+   91                | expr tGE expr
+   92                | expr tLE expr
+   93                | expr tNE expr
+   94                | expr tEQ expr
+   95                | lval
+   96                | lval '=' expr
+   97                | lval '?'
+   98                | tIDENTIFIER '(' opt_exprs ')'
+   99                | tINPUT
+  100                | tOBJECTS '(' expr ')'
+  101                | tSIZEOF '(' expr ')'
+  102                | '(' expr ')'
+
+  103 non_tensor_exprs: non_tensor_expr
+  104                 | non_tensor_exprs ',' non_tensor_expr
+
+  105 tensor: '[' non_tensor_exprs ']'
+  106       | '[' tensor_sequence ']'
+
+  107 tensor_sequence: tensor
+  108                | tensor_sequence ',' tensor
+
+  109 tensor_expr: tensor
+  110            | expr '.' tCAPACITY
+  111            | expr '.' tRANK
+  112            | expr '.' tRESHAPE '(' new_dims ')'
+  113            | expr tCONTRACT expr
+  114            | expr '.' tDIMS
+  115            | expr '.' tDIM '(' expr ')'
+
+  116 new_dims: tINTEGER
+  117         | new_dims ',' tINTEGER
+
+  118 exprs: expr
+  119      | exprs ',' expr
+
+  120 lval: tIDENTIFIER
+  121     | lval '[' expr ']'
+  122     | '(' expr ')' '[' expr ']'
+  123     | tIDENTIFIER '(' opt_exprs ')' '[' expr ']'
+  124     | tIDENTIFIER '@' '(' exprs ')'
+  125     | '(' expr ')' '@' '(' exprs ')'
+  126     | tIDENTIFIER '(' opt_exprs ')' '@' '(' exprs ')'
+
+  127 string: tSTRING
+  128       | string tSTRING
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '%' (37) 86
+    '(' (40) 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 57 58 59 62 63 98 100 101 102 112 115 122 123 124 125 126
+    ')' (41) 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 57 58 59 62 63 98 100 101 102 112 115 122 123 124 125 126
+    '*' (42) 84
+    '+' (43) 80 82
+    ',' (44) 10 44 68 104 108 117 119
+    '-' (45) 79 83
+    '.' (46) 110 111 112 114 115
+    '/' (47) 85
+    ';' (59) 15 20 21 51 55 56 57 69 70
+    '<' (60) 5 6 7 89
+    '=' (61) 12 25 26 66 96
+    '>' (62) 5 6 7 90
+    '?' (63) 97
+    '@' (64) 124 125 126
+    '[' (91) 105 106 121 122 123
+    ']' (93) 105 106 121 122 123
+    '{' (123) 46
+    '}' (125) 46
+    '~' (126) 81
+    error (256)
+    tTYPE_AUTO (258) 7 25 26 30 31 32 38 39
+    tTYPE_INT (259) 3
+    tTYPE_REAL (260) 4
+    tTYPE_STRING (261) 2
+    tTYPE_POINTER (262) 6 7
+    tTYPE_TENSOR (263) 5
+    tTYPE_VOID (264) 8
+    tINPUT (265) 99
+    tPUBLIC (266) 23 25 29 32 35 37 39 41
+    tPRIVATE (267)
+    tFORWARD (268) 22 28 31 34
+    tIF (269) 58 59
+    tELIF (270) 62 63
+    tELSE (271) 61
+    tFOR (272) 57
+    tBREAK (273) 52
+    tCONTINUE (274) 53
+    tSIZEOF (275) 101
+    tOBJECTS (276) 100
+    tRETURN (277) 69 70
+    tWRITE (278) 55
+    tWRITELN (279) 56
+    tCAPACITY (280) 110
+    tRANK (281) 111
+    tRESHAPE (282) 112
+    tCONTRACT (283) 113
+    tDIMS (284) 114
+    tDIM (285) 115
+    tINTEGER <i> (286) 9 10 75 116 117
+    tREAL <d> (287) 77
+    tIDENTIFIER <s> (288) 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 45 66 98 120 123 124 126
+    tSTRING <s> (289) 127 128
+    tNULLPTR <expression> (290) 78
+    tIFX (291)
+    tOR (292) 88
+    tAND (293) 87
+    tNE (294) 93
+    tEQ (295) 94
+    tLE (296) 92
+    tGE (297) 91
+    tUNARY (298)
+
+
+Nonterminals, with rules where they appear
+
+    $accept (64)
+        on left: 0
+    program <node> (65)
+        on left: 1
+        on right: 0
+    data_type <type> (66)
+        on left: 2 3 4 5 6 7
+        on right: 6 22 23 24 27 28 29 36 37 45 66
+    void_type <type> (67)
+        on left: 8
+        on right: 33 34 35 40 41
+    dims <dimensions> (68)
+        on left: 9 10
+        on right: 5 10
+    opt_initializer <expression> (69)
+        on left: 11 12
+        on right: 23 24
+    declarations <sequence> (70)
+        on left: 13 14
+        on right: 1 14
+    declaration <node> (71)
+        on left: 15 16 17
+        on right: 13 14
+    opt_vardecs <sequence> (72)
+        on left: 18 19
+        on right: 46
+    vardecs <sequence> (73)
+        on left: 20 21
+        on right: 19 21
+    vardec <node> (74)
+        on left: 22 23 24 25 26
+        on right: 15 20 21
+    fundec <node> (75)
+        on left: 27 28 29 30 31 32 33 34 35
+        on right: 17
+    fundef <node> (76)
+        on left: 36 37 38 39 40 41
+        on right: 16
+    argdecs <sequence> (77)
+        on left: 42 43 44
+        on right: 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 44
+    argdec <node> (78)
+        on left: 45
+        on right: 43 44
+    block <block> (79)
+        on left: 46
+        on right: 36 37 38 39 40 41 60
+    opt_stmts <sequence> (80)
+        on left: 47 48
+        on right: 46
+    stmts <sequence> (81)
+        on left: 49 50
+        on right: 48 50
+    stmt <node> (82)
+        on left: 51 52 53 54 55 56 57 58 59 60
+        on right: 49 50 57 58 59 61 62 63
+    iffalse <node> (83)
+        on left: 61 62 63
+        on right: 59 63
+    opt_forinit <sequence> (84)
+        on left: 64 65
+        on right: 57
+    forvar <node> (85)
+        on left: 66
+        on right: 67 68
+    forvars <sequence> (86)
+        on left: 67 68
+        on right: 64 68
+    return <node> (87)
+        on left: 69 70
+        on right: 54
+    opt_exprs <sequence> (88)
+        on left: 71 72
+        on right: 57 65 98 123 126
+    expr <expression> (89)
+        on left: 73 74
+        on right: 12 25 26 51 58 59 62 63 66 70 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 96 100 101 102 110 111 112 113 114 115 118 119 121 122 123 125
+    non_tensor_expr <expression> (90)
+        on left: 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102
+        on right: 73 103 104
+    non_tensor_exprs <sequence> (91)
+        on left: 103 104
+        on right: 104 105
+    tensor <expression> (92)
+        on left: 105 106
+        on right: 107 108 109
+    tensor_sequence <sequence> (93)
+        on left: 107 108
+        on right: 106 108
+    tensor_expr <expression> (94)
+        on left: 109 110 111 112 113 114 115
+        on right: 74
+    new_dims <reshape_dimensions> (95)
+        on left: 116 117
+        on right: 112 117
+    exprs <sequence> (96)
+        on left: 118 119
+        on right: 55 56 72 119 124 125 126
+    lval <lvalue> (97)
+        on left: 120 121 122 123 124 125 126
+        on right: 95 96 97 121
+    string <s> (98)
+        on left: 127 128
+        on right: 76 128
+
+
+State 0
+
+    0 $accept: • program $end
+
+    tTYPE_AUTO     shift, and go to state 1
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tTYPE_VOID     shift, and go to state 7
+    tPUBLIC        shift, and go to state 8
+    tFORWARD       shift, and go to state 9
+
+    program       go to state 10
+    data_type     go to state 11
+    void_type     go to state 12
+    declarations  go to state 13
+    declaration   go to state 14
+    vardec        go to state 15
+    fundec        go to state 16
+    fundef        go to state 17
+
+
+State 1
+
+   26 vardec: tTYPE_AUTO • tIDENTIFIER '=' expr
+   30 fundec: tTYPE_AUTO • tIDENTIFIER '(' argdecs ')'
+   38 fundef: tTYPE_AUTO • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 18
+
+
+State 2
+
+    3 data_type: tTYPE_INT •
+
+    $default  reduce using rule 3 (data_type)
+
+
+State 3
+
+    4 data_type: tTYPE_REAL •
+
+    $default  reduce using rule 4 (data_type)
+
+
+State 4
+
+    2 data_type: tTYPE_STRING •
+
+    $default  reduce using rule 2 (data_type)
+
+
+State 5
+
+    6 data_type: tTYPE_POINTER • '<' data_type '>'
+    7          | tTYPE_POINTER • '<' tTYPE_AUTO '>'
+
+    '<'  shift, and go to state 19
+
+
+State 6
+
+    5 data_type: tTYPE_TENSOR • '<' dims '>'
+
+    '<'  shift, and go to state 20
+
+
+State 7
+
+    8 void_type: tTYPE_VOID •
+
+    $default  reduce using rule 8 (void_type)
+
+
+State 8
+
+   23 vardec: tPUBLIC • data_type tIDENTIFIER opt_initializer
+   25       | tPUBLIC • tTYPE_AUTO tIDENTIFIER '=' expr
+   29 fundec: tPUBLIC • data_type tIDENTIFIER '(' argdecs ')'
+   32       | tPUBLIC • tTYPE_AUTO tIDENTIFIER '(' argdecs ')'
+   35       | tPUBLIC • void_type tIDENTIFIER '(' argdecs ')'
+   37 fundef: tPUBLIC • data_type tIDENTIFIER '(' argdecs ')' block
+   39       | tPUBLIC • tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block
+   41       | tPUBLIC • void_type tIDENTIFIER '(' argdecs ')' block
+
+    tTYPE_AUTO     shift, and go to state 21
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tTYPE_VOID     shift, and go to state 7
+
+    data_type  go to state 22
+    void_type  go to state 23
+
+
+State 9
+
+   22 vardec: tFORWARD • data_type tIDENTIFIER
+   28 fundec: tFORWARD • data_type tIDENTIFIER '(' argdecs ')'
+   31       | tFORWARD • tTYPE_AUTO tIDENTIFIER '(' argdecs ')'
+   34       | tFORWARD • void_type tIDENTIFIER '(' argdecs ')'
+
+    tTYPE_AUTO     shift, and go to state 24
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tTYPE_VOID     shift, and go to state 7
+
+    data_type  go to state 25
+    void_type  go to state 26
+
+
+State 10
+
+    0 $accept: program • $end
+
+    $end  shift, and go to state 27
+
+
+State 11
+
+   24 vardec: data_type • tIDENTIFIER opt_initializer
+   27 fundec: data_type • tIDENTIFIER '(' argdecs ')'
+   36 fundef: data_type • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 28
+
+
+State 12
+
+   33 fundec: void_type • tIDENTIFIER '(' argdecs ')'
+   40 fundef: void_type • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 29
+
+
+State 13
+
+    1 program: declarations •
+   14 declarations: declarations • declaration
+
+    tTYPE_AUTO     shift, and go to state 1
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tTYPE_VOID     shift, and go to state 7
+    tPUBLIC        shift, and go to state 8
+    tFORWARD       shift, and go to state 9
+
+    $default  reduce using rule 1 (program)
+
+    data_type    go to state 11
+    void_type    go to state 12
+    declaration  go to state 30
+    vardec       go to state 15
+    fundec       go to state 16
+    fundef       go to state 17
+
+
+State 14
+
+   13 declarations: declaration •
+
+    $default  reduce using rule 13 (declarations)
+
+
+State 15
+
+   15 declaration: vardec • ';'
+
+    ';'  shift, and go to state 31
+
+
+State 16
+
+   17 declaration: fundec •
+
+    $default  reduce using rule 17 (declaration)
+
+
+State 17
+
+   16 declaration: fundef •
+
+    $default  reduce using rule 16 (declaration)
+
+
+State 18
+
+   26 vardec: tTYPE_AUTO tIDENTIFIER • '=' expr
+   30 fundec: tTYPE_AUTO tIDENTIFIER • '(' argdecs ')'
+   38 fundef: tTYPE_AUTO tIDENTIFIER • '(' argdecs ')' block
+
+    '='  shift, and go to state 32
+    '('  shift, and go to state 33
+
+
+State 19
+
+    6 data_type: tTYPE_POINTER '<' • data_type '>'
+    7          | tTYPE_POINTER '<' • tTYPE_AUTO '>'
+
+    tTYPE_AUTO     shift, and go to state 34
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    data_type  go to state 35
+
+
+State 20
+
+    5 data_type: tTYPE_TENSOR '<' • dims '>'
+
+    tINTEGER  shift, and go to state 36
+
+    dims  go to state 37
+
+
+State 21
+
+   25 vardec: tPUBLIC tTYPE_AUTO • tIDENTIFIER '=' expr
+   32 fundec: tPUBLIC tTYPE_AUTO • tIDENTIFIER '(' argdecs ')'
+   39 fundef: tPUBLIC tTYPE_AUTO • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 38
+
+
+State 22
+
+   23 vardec: tPUBLIC data_type • tIDENTIFIER opt_initializer
+   29 fundec: tPUBLIC data_type • tIDENTIFIER '(' argdecs ')'
+   37 fundef: tPUBLIC data_type • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 39
+
+
+State 23
+
+   35 fundec: tPUBLIC void_type • tIDENTIFIER '(' argdecs ')'
+   41 fundef: tPUBLIC void_type • tIDENTIFIER '(' argdecs ')' block
+
+    tIDENTIFIER  shift, and go to state 40
+
+
+State 24
+
+   31 fundec: tFORWARD tTYPE_AUTO • tIDENTIFIER '(' argdecs ')'
+
+    tIDENTIFIER  shift, and go to state 41
+
+
+State 25
+
+   22 vardec: tFORWARD data_type • tIDENTIFIER
+   28 fundec: tFORWARD data_type • tIDENTIFIER '(' argdecs ')'
+
+    tIDENTIFIER  shift, and go to state 42
+
+
+State 26
+
+   34 fundec: tFORWARD void_type • tIDENTIFIER '(' argdecs ')'
+
+    tIDENTIFIER  shift, and go to state 43
+
+
+State 27
+
+    0 $accept: program $end •
+
+    $default  accept
+
+
+State 28
+
+   24 vardec: data_type tIDENTIFIER • opt_initializer
+   27 fundec: data_type tIDENTIFIER • '(' argdecs ')'
+   36 fundef: data_type tIDENTIFIER • '(' argdecs ')' block
+
+    '='  shift, and go to state 44
+    '('  shift, and go to state 45
+
+    $default  reduce using rule 11 (opt_initializer)
+
+    opt_initializer  go to state 46
+
+
+State 29
+
+   33 fundec: void_type tIDENTIFIER • '(' argdecs ')'
+   40 fundef: void_type tIDENTIFIER • '(' argdecs ')' block
+
+    '('  shift, and go to state 47
+
+
+State 30
+
+   14 declarations: declarations declaration •
+
+    $default  reduce using rule 14 (declarations)
+
+
+State 31
+
+   15 declaration: vardec ';' •
+
+    $default  reduce using rule 15 (declaration)
+
+
+State 32
+
+   26 vardec: tTYPE_AUTO tIDENTIFIER '=' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 61
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 33
+
+   30 fundec: tTYPE_AUTO tIDENTIFIER '(' • argdecs ')'
+   38 fundef: tTYPE_AUTO tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 68
+    argdec     go to state 69
+
+
+State 34
+
+    7 data_type: tTYPE_POINTER '<' tTYPE_AUTO • '>'
+
+    '>'  shift, and go to state 70
+
+
+State 35
+
+    6 data_type: tTYPE_POINTER '<' data_type • '>'
+
+    '>'  shift, and go to state 71
+
+
+State 36
+
+    9 dims: tINTEGER •
+
+    $default  reduce using rule 9 (dims)
+
+
+State 37
+
+    5 data_type: tTYPE_TENSOR '<' dims • '>'
+   10 dims: dims • ',' tINTEGER
+
+    '>'  shift, and go to state 72
+    ','  shift, and go to state 73
+
+
+State 38
+
+   25 vardec: tPUBLIC tTYPE_AUTO tIDENTIFIER • '=' expr
+   32 fundec: tPUBLIC tTYPE_AUTO tIDENTIFIER • '(' argdecs ')'
+   39 fundef: tPUBLIC tTYPE_AUTO tIDENTIFIER • '(' argdecs ')' block
+
+    '='  shift, and go to state 74
+    '('  shift, and go to state 75
+
+
+State 39
+
+   23 vardec: tPUBLIC data_type tIDENTIFIER • opt_initializer
+   29 fundec: tPUBLIC data_type tIDENTIFIER • '(' argdecs ')'
+   37 fundef: tPUBLIC data_type tIDENTIFIER • '(' argdecs ')' block
+
+    '='  shift, and go to state 44
+    '('  shift, and go to state 76
+
+    $default  reduce using rule 11 (opt_initializer)
+
+    opt_initializer  go to state 77
+
+
+State 40
+
+   35 fundec: tPUBLIC void_type tIDENTIFIER • '(' argdecs ')'
+   41 fundef: tPUBLIC void_type tIDENTIFIER • '(' argdecs ')' block
+
+    '('  shift, and go to state 78
+
+
+State 41
+
+   31 fundec: tFORWARD tTYPE_AUTO tIDENTIFIER • '(' argdecs ')'
+
+    '('  shift, and go to state 79
+
+
+State 42
+
+   22 vardec: tFORWARD data_type tIDENTIFIER •
+   28 fundec: tFORWARD data_type tIDENTIFIER • '(' argdecs ')'
+
+    '('  shift, and go to state 80
+
+    $default  reduce using rule 22 (vardec)
+
+
+State 43
+
+   34 fundec: tFORWARD void_type tIDENTIFIER • '(' argdecs ')'
+
+    '('  shift, and go to state 81
+
+
+State 44
+
+   12 opt_initializer: '=' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 82
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 45
+
+   27 fundec: data_type tIDENTIFIER '(' • argdecs ')'
+   36 fundef: data_type tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 83
+    argdec     go to state 69
+
+
+State 46
+
+   24 vardec: data_type tIDENTIFIER opt_initializer •
+
+    $default  reduce using rule 24 (vardec)
+
+
+State 47
+
+   33 fundec: void_type tIDENTIFIER '(' • argdecs ')'
+   40 fundef: void_type tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 84
+    argdec     go to state 69
+
+
+State 48
+
+   99 non_tensor_expr: tINPUT •
+
+    $default  reduce using rule 99 (non_tensor_expr)
+
+
+State 49
+
+  101 non_tensor_expr: tSIZEOF • '(' expr ')'
+
+    '('  shift, and go to state 85
+
+
+State 50
+
+  100 non_tensor_expr: tOBJECTS • '(' expr ')'
+
+    '('  shift, and go to state 86
+
+
+State 51
+
+   75 non_tensor_expr: tINTEGER •
+
+    $default  reduce using rule 75 (non_tensor_expr)
+
+
+State 52
+
+   77 non_tensor_expr: tREAL •
+
+    $default  reduce using rule 77 (non_tensor_expr)
+
+
+State 53
+
+   98 non_tensor_expr: tIDENTIFIER • '(' opt_exprs ')'
+  120 lval: tIDENTIFIER •
+  123     | tIDENTIFIER • '(' opt_exprs ')' '[' expr ']'
+  124     | tIDENTIFIER • '@' '(' exprs ')'
+  126     | tIDENTIFIER • '(' opt_exprs ')' '@' '(' exprs ')'
+
+    '('  shift, and go to state 87
+    '@'  shift, and go to state 88
+
+    $default  reduce using rule 120 (lval)
+
+
+State 54
+
+  127 string: tSTRING •
+
+    $default  reduce using rule 127 (string)
+
+
+State 55
+
+   78 non_tensor_expr: tNULLPTR •
+
+    $default  reduce using rule 78 (non_tensor_expr)
+
+
+State 56
+
+   81 non_tensor_expr: '~' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 89
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 57
+
+   80 non_tensor_expr: '+' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 90
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 58
+
+   79 non_tensor_expr: '-' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 91
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 59
+
+  102 non_tensor_expr: '(' • expr ')'
+  122 lval: '(' • expr ')' '[' expr ']'
+  125     | '(' • expr ')' '@' '(' exprs ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 92
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 60
+
+  105 tensor: '[' • non_tensor_exprs ']'
+  106       | '[' • tensor_sequence ']'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr              go to state 93
+    non_tensor_expr   go to state 94
+    non_tensor_exprs  go to state 95
+    tensor            go to state 96
+    tensor_sequence   go to state 97
+    tensor_expr       go to state 64
+    lval              go to state 65
+    string            go to state 66
+
+
+State 61
+
+   26 vardec: tTYPE_AUTO tIDENTIFIER '=' expr •
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 26 (vardec)
+
+
+State 62
+
+   73 expr: non_tensor_expr •
+
+    $default  reduce using rule 73 (expr)
+
+
+State 63
+
+  109 tensor_expr: tensor •
+
+    $default  reduce using rule 109 (tensor_expr)
+
+
+State 64
+
+   74 expr: tensor_expr •
+
+    $default  reduce using rule 74 (expr)
+
+
+State 65
+
+   95 non_tensor_expr: lval •
+   96                | lval • '=' expr
+   97                | lval • '?'
+  121 lval: lval • '[' expr ']'
+
+    '='  shift, and go to state 113
+    '?'  shift, and go to state 114
+    '['  shift, and go to state 115
+
+    $default  reduce using rule 95 (non_tensor_expr)
+
+
+State 66
+
+   76 non_tensor_expr: string •
+  128 string: string • tSTRING
+
+    tSTRING  shift, and go to state 116
+
+    $default  reduce using rule 76 (non_tensor_expr)
+
+
+State 67
+
+   45 argdec: data_type • tIDENTIFIER
+
+    tIDENTIFIER  shift, and go to state 117
+
+
+State 68
+
+   30 fundec: tTYPE_AUTO tIDENTIFIER '(' argdecs • ')'
+   38 fundef: tTYPE_AUTO tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 119
+
+
+State 69
+
+   43 argdecs: argdec •
+
+    $default  reduce using rule 43 (argdecs)
+
+
+State 70
+
+    7 data_type: tTYPE_POINTER '<' tTYPE_AUTO '>' •
+
+    $default  reduce using rule 7 (data_type)
+
+
+State 71
+
+    6 data_type: tTYPE_POINTER '<' data_type '>' •
+
+    $default  reduce using rule 6 (data_type)
+
+
+State 72
+
+    5 data_type: tTYPE_TENSOR '<' dims '>' •
+
+    $default  reduce using rule 5 (data_type)
+
+
+State 73
+
+   10 dims: dims ',' • tINTEGER
+
+    tINTEGER  shift, and go to state 120
+
+
+State 74
+
+   25 vardec: tPUBLIC tTYPE_AUTO tIDENTIFIER '=' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 121
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 75
+
+   32 fundec: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' • argdecs ')'
+   39 fundef: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 122
+    argdec     go to state 69
+
+
+State 76
+
+   29 fundec: tPUBLIC data_type tIDENTIFIER '(' • argdecs ')'
+   37 fundef: tPUBLIC data_type tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 123
+    argdec     go to state 69
+
+
+State 77
+
+   23 vardec: tPUBLIC data_type tIDENTIFIER opt_initializer •
+
+    $default  reduce using rule 23 (vardec)
+
+
+State 78
+
+   35 fundec: tPUBLIC void_type tIDENTIFIER '(' • argdecs ')'
+   41 fundef: tPUBLIC void_type tIDENTIFIER '(' • argdecs ')' block
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 124
+    argdec     go to state 69
+
+
+State 79
+
+   31 fundec: tFORWARD tTYPE_AUTO tIDENTIFIER '(' • argdecs ')'
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 125
+    argdec     go to state 69
+
+
+State 80
+
+   28 fundec: tFORWARD data_type tIDENTIFIER '(' • argdecs ')'
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 126
+    argdec     go to state 69
+
+
+State 81
+
+   34 fundec: tFORWARD void_type tIDENTIFIER '(' • argdecs ')'
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    $default  reduce using rule 42 (argdecs)
+
+    data_type  go to state 67
+    argdecs    go to state 127
+    argdec     go to state 69
+
+
+State 82
+
+   12 opt_initializer: '=' expr •
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 12 (opt_initializer)
+
+
+State 83
+
+   27 fundec: data_type tIDENTIFIER '(' argdecs • ')'
+   36 fundef: data_type tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 128
+
+
+State 84
+
+   33 fundec: void_type tIDENTIFIER '(' argdecs • ')'
+   40 fundef: void_type tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 129
+
+
+State 85
+
+  101 non_tensor_expr: tSIZEOF '(' • expr ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 130
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 86
+
+  100 non_tensor_expr: tOBJECTS '(' • expr ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 131
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 87
+
+   98 non_tensor_expr: tIDENTIFIER '(' • opt_exprs ')'
+  123 lval: tIDENTIFIER '(' • opt_exprs ')' '[' expr ']'
+  126     | tIDENTIFIER '(' • opt_exprs ')' '@' '(' exprs ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    $default  reduce using rule 71 (opt_exprs)
+
+    opt_exprs        go to state 132
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 134
+    lval             go to state 65
+    string           go to state 66
+
+
+State 88
+
+  124 lval: tIDENTIFIER '@' • '(' exprs ')'
+
+    '('  shift, and go to state 135
+
+
+State 89
+
+   81 non_tensor_expr: '~' expr •
+   82                | expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 81 (non_tensor_expr)
+
+
+State 90
+
+   80 non_tensor_expr: '+' expr •
+   82                | expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    $default  reduce using rule 80 (non_tensor_expr)
+
+
+State 91
+
+   79 non_tensor_expr: '-' expr •
+   82                | expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    $default  reduce using rule 79 (non_tensor_expr)
+
+
+State 92
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  102                | '(' expr • ')'
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  122 lval: '(' expr • ')' '[' expr ']'
+  125     | '(' expr • ')' '@' '(' exprs ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 136
+
+
+State 93
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+
+State 94
+
+   73 expr: non_tensor_expr •
+  103 non_tensor_exprs: non_tensor_expr •
+
+    ','       reduce using rule 103 (non_tensor_exprs)
+    ']'       reduce using rule 103 (non_tensor_exprs)
+    $default  reduce using rule 73 (expr)
+
+
+State 95
+
+  104 non_tensor_exprs: non_tensor_exprs • ',' non_tensor_expr
+  105 tensor: '[' non_tensor_exprs • ']'
+
+    ','  shift, and go to state 137
+    ']'  shift, and go to state 138
+
+
+State 96
+
+  107 tensor_sequence: tensor •
+  109 tensor_expr: tensor •
+
+    ','       reduce using rule 107 (tensor_sequence)
+    ']'       reduce using rule 107 (tensor_sequence)
+    $default  reduce using rule 109 (tensor_expr)
+
+
+State 97
+
+  106 tensor: '[' tensor_sequence • ']'
+  108 tensor_sequence: tensor_sequence • ',' tensor
+
+    ','  shift, and go to state 139
+    ']'  shift, and go to state 140
+
+
+State 98
+
+  113 tensor_expr: expr tCONTRACT • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 141
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 99
+
+   88 non_tensor_expr: expr tOR • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 142
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 100
+
+   87 non_tensor_expr: expr tAND • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 143
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 101
+
+   93 non_tensor_expr: expr tNE • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 144
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 102
+
+   94 non_tensor_expr: expr tEQ • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 145
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 103
+
+   89 non_tensor_expr: expr '<' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 146
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 104
+
+   92 non_tensor_expr: expr tLE • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 147
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 105
+
+   91 non_tensor_expr: expr tGE • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 148
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 106
+
+   90 non_tensor_expr: expr '>' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 149
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 107
+
+   82 non_tensor_expr: expr '+' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 150
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 108
+
+   83 non_tensor_expr: expr '-' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 151
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 109
+
+   84 non_tensor_expr: expr '*' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 152
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 110
+
+   85 non_tensor_expr: expr '/' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 153
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 111
+
+   86 non_tensor_expr: expr '%' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 154
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 112
+
+  110 tensor_expr: expr '.' • tCAPACITY
+  111            | expr '.' • tRANK
+  112            | expr '.' • tRESHAPE '(' new_dims ')'
+  114            | expr '.' • tDIMS
+  115            | expr '.' • tDIM '(' expr ')'
+
+    tCAPACITY  shift, and go to state 155
+    tRANK      shift, and go to state 156
+    tRESHAPE   shift, and go to state 157
+    tDIMS      shift, and go to state 158
+    tDIM       shift, and go to state 159
+
+
+State 113
+
+   96 non_tensor_expr: lval '=' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 160
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 114
+
+   97 non_tensor_expr: lval '?' •
+
+    $default  reduce using rule 97 (non_tensor_expr)
+
+
+State 115
+
+  121 lval: lval '[' • expr ']'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 161
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 116
+
+  128 string: string tSTRING •
+
+    $default  reduce using rule 128 (string)
+
+
+State 117
+
+   45 argdec: data_type tIDENTIFIER •
+
+    $default  reduce using rule 45 (argdec)
+
+
+State 118
+
+   44 argdecs: argdecs ',' • argdec
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    data_type  go to state 67
+    argdec     go to state 162
+
+
+State 119
+
+   30 fundec: tTYPE_AUTO tIDENTIFIER '(' argdecs ')' •
+   38 fundef: tTYPE_AUTO tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 30 (fundec)
+
+    block  go to state 164
+
+
+State 120
+
+   10 dims: dims ',' tINTEGER •
+
+    $default  reduce using rule 10 (dims)
+
+
+State 121
+
+   25 vardec: tPUBLIC tTYPE_AUTO tIDENTIFIER '=' expr •
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 25 (vardec)
+
+
+State 122
+
+   32 fundec: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs • ')'
+   39 fundef: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 165
+
+
+State 123
+
+   29 fundec: tPUBLIC data_type tIDENTIFIER '(' argdecs • ')'
+   37 fundef: tPUBLIC data_type tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 166
+
+
+State 124
+
+   35 fundec: tPUBLIC void_type tIDENTIFIER '(' argdecs • ')'
+   41 fundef: tPUBLIC void_type tIDENTIFIER '(' argdecs • ')' block
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 167
+
+
+State 125
+
+   31 fundec: tFORWARD tTYPE_AUTO tIDENTIFIER '(' argdecs • ')'
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 168
+
+
+State 126
+
+   28 fundec: tFORWARD data_type tIDENTIFIER '(' argdecs • ')'
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 169
+
+
+State 127
+
+   34 fundec: tFORWARD void_type tIDENTIFIER '(' argdecs • ')'
+   44 argdecs: argdecs • ',' argdec
+
+    ','  shift, and go to state 118
+    ')'  shift, and go to state 170
+
+
+State 128
+
+   27 fundec: data_type tIDENTIFIER '(' argdecs ')' •
+   36 fundef: data_type tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 27 (fundec)
+
+    block  go to state 171
+
+
+State 129
+
+   33 fundec: void_type tIDENTIFIER '(' argdecs ')' •
+   40 fundef: void_type tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 33 (fundec)
+
+    block  go to state 172
+
+
+State 130
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  101                | tSIZEOF '(' expr • ')'
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 173
+
+
+State 131
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  100                | tOBJECTS '(' expr • ')'
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 174
+
+
+State 132
+
+   98 non_tensor_expr: tIDENTIFIER '(' opt_exprs • ')'
+  123 lval: tIDENTIFIER '(' opt_exprs • ')' '[' expr ']'
+  126     | tIDENTIFIER '(' opt_exprs • ')' '@' '(' exprs ')'
+
+    ')'  shift, and go to state 175
+
+
+State 133
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  118 exprs: expr •
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 118 (exprs)
+
+
+State 134
+
+   72 opt_exprs: exprs •
+  119 exprs: exprs • ',' expr
+
+    ','  shift, and go to state 176
+
+    $default  reduce using rule 72 (opt_exprs)
+
+
+State 135
+
+  124 lval: tIDENTIFIER '@' '(' • exprs ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 177
+    lval             go to state 65
+    string           go to state 66
+
+
+State 136
+
+  102 non_tensor_expr: '(' expr ')' •
+  122 lval: '(' expr ')' • '[' expr ']'
+  125     | '(' expr ')' • '@' '(' exprs ')'
+
+    '['  shift, and go to state 178
+    '@'  shift, and go to state 179
+
+    $default  reduce using rule 102 (non_tensor_expr)
+
+
+State 137
+
+  104 non_tensor_exprs: non_tensor_exprs ',' • non_tensor_expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 93
+    non_tensor_expr  go to state 180
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 138
+
+  105 tensor: '[' non_tensor_exprs ']' •
+
+    $default  reduce using rule 105 (tensor)
+
+
+State 139
+
+  108 tensor_sequence: tensor_sequence ',' • tensor
+
+    '['  shift, and go to state 60
+
+    tensor  go to state 181
+
+
+State 140
+
+  106 tensor: '[' tensor_sequence ']' •
+
+    $default  reduce using rule 106 (tensor)
+
+
+State 141
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  113            | expr tCONTRACT expr •
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    '.'  shift, and go to state 112
+
+    $default  reduce using rule 113 (tensor_expr)
+
+
+State 142
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   88                | expr tOR expr •
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 88 (non_tensor_expr)
+
+
+State 143
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   87                | expr tAND expr •
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 87 (non_tensor_expr)
+
+
+State 144
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   93                | expr tNE expr •
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 93 (non_tensor_expr)
+
+
+State 145
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+   94                | expr tEQ expr •
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 94 (non_tensor_expr)
+
+
+State 146
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   89                | expr '<' expr •
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 89 (non_tensor_expr)
+
+
+State 147
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   92                | expr tLE expr •
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 92 (non_tensor_expr)
+
+
+State 148
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   91                | expr tGE expr •
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 91 (non_tensor_expr)
+
+
+State 149
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   90                | expr '>' expr •
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 90 (non_tensor_expr)
+
+
+State 150
+
+   82 non_tensor_expr: expr • '+' expr
+   82                | expr '+' expr •
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 82 (non_tensor_expr)
+
+
+State 151
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   83                | expr '-' expr •
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 83 (non_tensor_expr)
+
+
+State 152
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   84                | expr '*' expr •
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 84 (non_tensor_expr)
+
+
+State 153
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   85                | expr '/' expr •
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 85 (non_tensor_expr)
+
+
+State 154
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   86                | expr '%' expr •
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 86 (non_tensor_expr)
+
+
+State 155
+
+  110 tensor_expr: expr '.' tCAPACITY •
+
+    $default  reduce using rule 110 (tensor_expr)
+
+
+State 156
+
+  111 tensor_expr: expr '.' tRANK •
+
+    $default  reduce using rule 111 (tensor_expr)
+
+
+State 157
+
+  112 tensor_expr: expr '.' tRESHAPE • '(' new_dims ')'
+
+    '('  shift, and go to state 182
+
+
+State 158
+
+  114 tensor_expr: expr '.' tDIMS •
+
+    $default  reduce using rule 114 (tensor_expr)
+
+
+State 159
+
+  115 tensor_expr: expr '.' tDIM • '(' expr ')'
+
+    '('  shift, and go to state 183
+
+
+State 160
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+   96                | lval '=' expr •
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 96 (non_tensor_expr)
+
+
+State 161
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  121 lval: lval '[' expr • ']'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ']'        shift, and go to state 184
+
+
+State 162
+
+   44 argdecs: argdecs ',' argdec •
+
+    $default  reduce using rule 44 (argdecs)
+
+
+State 163
+
+   46 block: '{' • opt_vardecs opt_stmts '}'
+
+    tTYPE_AUTO     shift, and go to state 185
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tPUBLIC        shift, and go to state 186
+    tFORWARD       shift, and go to state 187
+
+    $default  reduce using rule 18 (opt_vardecs)
+
+    data_type    go to state 188
+    opt_vardecs  go to state 189
+    vardecs      go to state 190
+    vardec       go to state 191
+
+
+State 164
+
+   38 fundef: tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 38 (fundef)
+
+
+State 165
+
+   32 fundec: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')' •
+   39 fundef: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 32 (fundec)
+
+    block  go to state 192
+
+
+State 166
+
+   29 fundec: tPUBLIC data_type tIDENTIFIER '(' argdecs ')' •
+   37 fundef: tPUBLIC data_type tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 29 (fundec)
+
+    block  go to state 193
+
+
+State 167
+
+   35 fundec: tPUBLIC void_type tIDENTIFIER '(' argdecs ')' •
+   41 fundef: tPUBLIC void_type tIDENTIFIER '(' argdecs ')' • block
+
+    '{'  shift, and go to state 163
+
+    $default  reduce using rule 35 (fundec)
+
+    block  go to state 194
+
+
+State 168
+
+   31 fundec: tFORWARD tTYPE_AUTO tIDENTIFIER '(' argdecs ')' •
+
+    $default  reduce using rule 31 (fundec)
+
+
+State 169
+
+   28 fundec: tFORWARD data_type tIDENTIFIER '(' argdecs ')' •
+
+    $default  reduce using rule 28 (fundec)
+
+
+State 170
+
+   34 fundec: tFORWARD void_type tIDENTIFIER '(' argdecs ')' •
+
+    $default  reduce using rule 34 (fundec)
+
+
+State 171
+
+   36 fundef: data_type tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 36 (fundef)
+
+
+State 172
+
+   40 fundef: void_type tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 40 (fundef)
+
+
+State 173
+
+  101 non_tensor_expr: tSIZEOF '(' expr ')' •
+
+    $default  reduce using rule 101 (non_tensor_expr)
+
+
+State 174
+
+  100 non_tensor_expr: tOBJECTS '(' expr ')' •
+
+    $default  reduce using rule 100 (non_tensor_expr)
+
+
+State 175
+
+   98 non_tensor_expr: tIDENTIFIER '(' opt_exprs ')' •
+  123 lval: tIDENTIFIER '(' opt_exprs ')' • '[' expr ']'
+  126     | tIDENTIFIER '(' opt_exprs ')' • '@' '(' exprs ')'
+
+    '['  shift, and go to state 195
+    '@'  shift, and go to state 196
+
+    $default  reduce using rule 98 (non_tensor_expr)
+
+
+State 176
+
+  119 exprs: exprs ',' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 197
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 177
+
+  119 exprs: exprs • ',' expr
+  124 lval: tIDENTIFIER '@' '(' exprs • ')'
+
+    ','  shift, and go to state 176
+    ')'  shift, and go to state 198
+
+
+State 178
+
+  122 lval: '(' expr ')' '[' • expr ']'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 199
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 179
+
+  125 lval: '(' expr ')' '@' • '(' exprs ')'
+
+    '('  shift, and go to state 200
+
+
+State 180
+
+   73 expr: non_tensor_expr •
+  104 non_tensor_exprs: non_tensor_exprs ',' non_tensor_expr •
+
+    ','       reduce using rule 104 (non_tensor_exprs)
+    ']'       reduce using rule 104 (non_tensor_exprs)
+    $default  reduce using rule 73 (expr)
+
+
+State 181
+
+  108 tensor_sequence: tensor_sequence ',' tensor •
+
+    $default  reduce using rule 108 (tensor_sequence)
+
+
+State 182
+
+  112 tensor_expr: expr '.' tRESHAPE '(' • new_dims ')'
+
+    tINTEGER  shift, and go to state 201
+
+    new_dims  go to state 202
+
+
+State 183
+
+  115 tensor_expr: expr '.' tDIM '(' • expr ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 203
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 184
+
+  121 lval: lval '[' expr ']' •
+
+    $default  reduce using rule 121 (lval)
+
+
+State 185
+
+   26 vardec: tTYPE_AUTO • tIDENTIFIER '=' expr
+
+    tIDENTIFIER  shift, and go to state 204
+
+
+State 186
+
+   23 vardec: tPUBLIC • data_type tIDENTIFIER opt_initializer
+   25       | tPUBLIC • tTYPE_AUTO tIDENTIFIER '=' expr
+
+    tTYPE_AUTO     shift, and go to state 205
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    data_type  go to state 206
+
+
+State 187
+
+   22 vardec: tFORWARD • data_type tIDENTIFIER
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    data_type  go to state 207
+
+
+State 188
+
+   24 vardec: data_type • tIDENTIFIER opt_initializer
+
+    tIDENTIFIER  shift, and go to state 208
+
+
+State 189
+
+   46 block: '{' opt_vardecs • opt_stmts '}'
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    $default  reduce using rule 47 (opt_stmts)
+
+    block            go to state 216
+    opt_stmts        go to state 217
+    stmts            go to state 218
+    stmt             go to state 219
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 190
+
+   19 opt_vardecs: vardecs •
+   21 vardecs: vardecs • vardec ';'
+
+    tTYPE_AUTO     shift, and go to state 185
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tPUBLIC        shift, and go to state 186
+    tFORWARD       shift, and go to state 187
+
+    $default  reduce using rule 19 (opt_vardecs)
+
+    data_type  go to state 188
+    vardec     go to state 222
+
+
+State 191
+
+   20 vardecs: vardec • ';'
+
+    ';'  shift, and go to state 223
+
+
+State 192
+
+   39 fundef: tPUBLIC tTYPE_AUTO tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 39 (fundef)
+
+
+State 193
+
+   37 fundef: tPUBLIC data_type tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 37 (fundef)
+
+
+State 194
+
+   41 fundef: tPUBLIC void_type tIDENTIFIER '(' argdecs ')' block •
+
+    $default  reduce using rule 41 (fundef)
+
+
+State 195
+
+  123 lval: tIDENTIFIER '(' opt_exprs ')' '[' • expr ']'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 224
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 196
+
+  126 lval: tIDENTIFIER '(' opt_exprs ')' '@' • '(' exprs ')'
+
+    '('  shift, and go to state 225
+
+
+State 197
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  119 exprs: exprs ',' expr •
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 119 (exprs)
+
+
+State 198
+
+  124 lval: tIDENTIFIER '@' '(' exprs ')' •
+
+    $default  reduce using rule 124 (lval)
+
+
+State 199
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  122 lval: '(' expr ')' '[' expr • ']'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ']'        shift, and go to state 226
+
+
+State 200
+
+  125 lval: '(' expr ')' '@' '(' • exprs ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 227
+    lval             go to state 65
+    string           go to state 66
+
+
+State 201
+
+  116 new_dims: tINTEGER •
+
+    $default  reduce using rule 116 (new_dims)
+
+
+State 202
+
+  112 tensor_expr: expr '.' tRESHAPE '(' new_dims • ')'
+  117 new_dims: new_dims • ',' tINTEGER
+
+    ','  shift, and go to state 228
+    ')'  shift, and go to state 229
+
+
+State 203
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  115            | expr '.' tDIM '(' expr • ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 230
+
+
+State 204
+
+   26 vardec: tTYPE_AUTO tIDENTIFIER • '=' expr
+
+    '='  shift, and go to state 32
+
+
+State 205
+
+   25 vardec: tPUBLIC tTYPE_AUTO • tIDENTIFIER '=' expr
+
+    tIDENTIFIER  shift, and go to state 231
+
+
+State 206
+
+   23 vardec: tPUBLIC data_type • tIDENTIFIER opt_initializer
+
+    tIDENTIFIER  shift, and go to state 232
+
+
+State 207
+
+   22 vardec: tFORWARD data_type • tIDENTIFIER
+
+    tIDENTIFIER  shift, and go to state 233
+
+
+State 208
+
+   24 vardec: data_type tIDENTIFIER • opt_initializer
+
+    '='  shift, and go to state 44
+
+    $default  reduce using rule 11 (opt_initializer)
+
+    opt_initializer  go to state 46
+
+
+State 209
+
+   58 stmt: tIF • '(' expr ')' stmt
+   59     | tIF • '(' expr ')' stmt iffalse
+
+    '('  shift, and go to state 234
+
+
+State 210
+
+   57 stmt: tFOR • '(' opt_forinit ';' opt_exprs ';' opt_exprs ')' stmt
+
+    '('  shift, and go to state 235
+
+
+State 211
+
+   52 stmt: tBREAK •
+
+    $default  reduce using rule 52 (stmt)
+
+
+State 212
+
+   53 stmt: tCONTINUE •
+
+    $default  reduce using rule 53 (stmt)
+
+
+State 213
+
+   69 return: tRETURN • ';'
+   70       | tRETURN • expr ';'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    ';'          shift, and go to state 236
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 237
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 214
+
+   55 stmt: tWRITE • exprs ';'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 238
+    lval             go to state 65
+    string           go to state 66
+
+
+State 215
+
+   56 stmt: tWRITELN • exprs ';'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 239
+    lval             go to state 65
+    string           go to state 66
+
+
+State 216
+
+   60 stmt: block •
+
+    $default  reduce using rule 60 (stmt)
+
+
+State 217
+
+   46 block: '{' opt_vardecs opt_stmts • '}'
+
+    '}'  shift, and go to state 240
+
+
+State 218
+
+   48 opt_stmts: stmts •
+   50 stmts: stmts • stmt
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    $default  reduce using rule 48 (opt_stmts)
+
+    block            go to state 216
+    stmt             go to state 241
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 219
+
+   49 stmts: stmt •
+
+    $default  reduce using rule 49 (stmts)
+
+
+State 220
+
+   54 stmt: return •
+
+    $default  reduce using rule 54 (stmt)
+
+
+State 221
+
+   51 stmt: expr • ';'
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ';'        shift, and go to state 242
+
+
+State 222
+
+   21 vardecs: vardecs vardec • ';'
+
+    ';'  shift, and go to state 243
+
+
+State 223
+
+   20 vardecs: vardec ';' •
+
+    $default  reduce using rule 20 (vardecs)
+
+
+State 224
+
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+  123 lval: tIDENTIFIER '(' opt_exprs ')' '[' expr • ']'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ']'        shift, and go to state 244
+
+
+State 225
+
+  126 lval: tIDENTIFIER '(' opt_exprs ')' '@' '(' • exprs ')'
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 245
+    lval             go to state 65
+    string           go to state 66
+
+
+State 226
+
+  122 lval: '(' expr ')' '[' expr ']' •
+
+    $default  reduce using rule 122 (lval)
+
+
+State 227
+
+  119 exprs: exprs • ',' expr
+  125 lval: '(' expr ')' '@' '(' exprs • ')'
+
+    ','  shift, and go to state 176
+    ')'  shift, and go to state 246
+
+
+State 228
+
+  117 new_dims: new_dims ',' • tINTEGER
+
+    tINTEGER  shift, and go to state 247
+
+
+State 229
+
+  112 tensor_expr: expr '.' tRESHAPE '(' new_dims ')' •
+
+    $default  reduce using rule 112 (tensor_expr)
+
+
+State 230
+
+  115 tensor_expr: expr '.' tDIM '(' expr ')' •
+
+    $default  reduce using rule 115 (tensor_expr)
+
+
+State 231
+
+   25 vardec: tPUBLIC tTYPE_AUTO tIDENTIFIER • '=' expr
+
+    '='  shift, and go to state 74
+
+
+State 232
+
+   23 vardec: tPUBLIC data_type tIDENTIFIER • opt_initializer
+
+    '='  shift, and go to state 44
+
+    $default  reduce using rule 11 (opt_initializer)
+
+    opt_initializer  go to state 77
+
+
+State 233
+
+   22 vardec: tFORWARD data_type tIDENTIFIER •
+
+    $default  reduce using rule 22 (vardec)
+
+
+State 234
+
+   58 stmt: tIF '(' • expr ')' stmt
+   59     | tIF '(' • expr ')' stmt iffalse
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 248
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 235
+
+   57 stmt: tFOR '(' • opt_forinit ';' opt_exprs ';' opt_exprs ')' stmt
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+    tINPUT         shift, and go to state 48
+    tSIZEOF        shift, and go to state 49
+    tOBJECTS       shift, and go to state 50
+    tINTEGER       shift, and go to state 51
+    tREAL          shift, and go to state 52
+    tIDENTIFIER    shift, and go to state 53
+    tSTRING        shift, and go to state 54
+    tNULLPTR       shift, and go to state 55
+    '~'            shift, and go to state 56
+    '+'            shift, and go to state 57
+    '-'            shift, and go to state 58
+    '('            shift, and go to state 59
+    '['            shift, and go to state 60
+
+    $default  reduce using rule 71 (opt_exprs)
+
+    data_type        go to state 249
+    opt_forinit      go to state 250
+    forvar           go to state 251
+    forvars          go to state 252
+    opt_exprs        go to state 253
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 134
+    lval             go to state 65
+    string           go to state 66
+
+
+State 236
+
+   69 return: tRETURN ';' •
+
+    $default  reduce using rule 69 (return)
+
+
+State 237
+
+   70 return: tRETURN expr • ';'
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ';'        shift, and go to state 254
+
+
+State 238
+
+   55 stmt: tWRITE exprs • ';'
+  119 exprs: exprs • ',' expr
+
+    ','  shift, and go to state 176
+    ';'  shift, and go to state 255
+
+
+State 239
+
+   56 stmt: tWRITELN exprs • ';'
+  119 exprs: exprs • ',' expr
+
+    ','  shift, and go to state 176
+    ';'  shift, and go to state 256
+
+
+State 240
+
+   46 block: '{' opt_vardecs opt_stmts '}' •
+
+    $default  reduce using rule 46 (block)
+
+
+State 241
+
+   50 stmts: stmts stmt •
+
+    $default  reduce using rule 50 (stmts)
+
+
+State 242
+
+   51 stmt: expr ';' •
+
+    $default  reduce using rule 51 (stmt)
+
+
+State 243
+
+   21 vardecs: vardecs vardec ';' •
+
+    $default  reduce using rule 21 (vardecs)
+
+
+State 244
+
+  123 lval: tIDENTIFIER '(' opt_exprs ')' '[' expr ']' •
+
+    $default  reduce using rule 123 (lval)
+
+
+State 245
+
+  119 exprs: exprs • ',' expr
+  126 lval: tIDENTIFIER '(' opt_exprs ')' '@' '(' exprs • ')'
+
+    ','  shift, and go to state 176
+    ')'  shift, and go to state 257
+
+
+State 246
+
+  125 lval: '(' expr ')' '@' '(' exprs ')' •
+
+    $default  reduce using rule 125 (lval)
+
+
+State 247
+
+  117 new_dims: new_dims ',' tINTEGER •
+
+    $default  reduce using rule 117 (new_dims)
+
+
+State 248
+
+   58 stmt: tIF '(' expr • ')' stmt
+   59     | tIF '(' expr • ')' stmt iffalse
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 258
+
+
+State 249
+
+   66 forvar: data_type • tIDENTIFIER '=' expr
+
+    tIDENTIFIER  shift, and go to state 259
+
+
+State 250
+
+   57 stmt: tFOR '(' opt_forinit • ';' opt_exprs ';' opt_exprs ')' stmt
+
+    ';'  shift, and go to state 260
+
+
+State 251
+
+   67 forvars: forvar •
+
+    $default  reduce using rule 67 (forvars)
+
+
+State 252
+
+   64 opt_forinit: forvars •
+   68 forvars: forvars • ',' forvar
+
+    ','  shift, and go to state 261
+
+    $default  reduce using rule 64 (opt_forinit)
+
+
+State 253
+
+   65 opt_forinit: opt_exprs •
+
+    $default  reduce using rule 65 (opt_forinit)
+
+
+State 254
+
+   70 return: tRETURN expr ';' •
+
+    $default  reduce using rule 70 (return)
+
+
+State 255
+
+   55 stmt: tWRITE exprs ';' •
+
+    $default  reduce using rule 55 (stmt)
+
+
+State 256
+
+   56 stmt: tWRITELN exprs ';' •
+
+    $default  reduce using rule 56 (stmt)
+
+
+State 257
+
+  126 lval: tIDENTIFIER '(' opt_exprs ')' '@' '(' exprs ')' •
+
+    $default  reduce using rule 126 (lval)
+
+
+State 258
+
+   58 stmt: tIF '(' expr ')' • stmt
+   59     | tIF '(' expr ')' • stmt iffalse
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    block            go to state 216
+    stmt             go to state 262
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 259
+
+   66 forvar: data_type tIDENTIFIER • '=' expr
+
+    '='  shift, and go to state 263
+
+
+State 260
+
+   57 stmt: tFOR '(' opt_forinit ';' • opt_exprs ';' opt_exprs ')' stmt
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    $default  reduce using rule 71 (opt_exprs)
+
+    opt_exprs        go to state 264
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 134
+    lval             go to state 65
+    string           go to state 66
+
+
+State 261
+
+   68 forvars: forvars ',' • forvar
+
+    tTYPE_INT      shift, and go to state 2
+    tTYPE_REAL     shift, and go to state 3
+    tTYPE_STRING   shift, and go to state 4
+    tTYPE_POINTER  shift, and go to state 5
+    tTYPE_TENSOR   shift, and go to state 6
+
+    data_type  go to state 249
+    forvar     go to state 265
+
+
+State 262
+
+   58 stmt: tIF '(' expr ')' stmt •
+   59     | tIF '(' expr ')' stmt • iffalse
+
+    tELIF  shift, and go to state 266
+    tELSE  shift, and go to state 267
+
+    $default  reduce using rule 58 (stmt)
+
+    iffalse  go to state 268
+
+
+State 263
+
+   66 forvar: data_type tIDENTIFIER '=' • expr
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 269
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 264
+
+   57 stmt: tFOR '(' opt_forinit ';' opt_exprs • ';' opt_exprs ')' stmt
+
+    ';'  shift, and go to state 270
+
+
+State 265
+
+   68 forvars: forvars ',' forvar •
+
+    $default  reduce using rule 68 (forvars)
+
+
+State 266
+
+   62 iffalse: tELIF • '(' expr ')' stmt
+   63        | tELIF • '(' expr ')' stmt iffalse
+
+    '('  shift, and go to state 271
+
+
+State 267
+
+   61 iffalse: tELSE • stmt
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    block            go to state 216
+    stmt             go to state 272
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 268
+
+   59 stmt: tIF '(' expr ')' stmt iffalse •
+
+    $default  reduce using rule 59 (stmt)
+
+
+State 269
+
+   66 forvar: data_type tIDENTIFIER '=' expr •
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+
+    $default  reduce using rule 66 (forvar)
+
+
+State 270
+
+   57 stmt: tFOR '(' opt_forinit ';' opt_exprs ';' • opt_exprs ')' stmt
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    $default  reduce using rule 71 (opt_exprs)
+
+    opt_exprs        go to state 273
+    expr             go to state 133
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    exprs            go to state 134
+    lval             go to state 65
+    string           go to state 66
+
+
+State 271
+
+   62 iffalse: tELIF '(' • expr ')' stmt
+   63        | tELIF '(' • expr ')' stmt iffalse
+
+    tINPUT       shift, and go to state 48
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '['          shift, and go to state 60
+
+    expr             go to state 274
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 272
+
+   61 iffalse: tELSE stmt •
+
+    $default  reduce using rule 61 (iffalse)
+
+
+State 273
+
+   57 stmt: tFOR '(' opt_forinit ';' opt_exprs ';' opt_exprs • ')' stmt
+
+    ')'  shift, and go to state 275
+
+
+State 274
+
+   62 iffalse: tELIF '(' expr • ')' stmt
+   63        | tELIF '(' expr • ')' stmt iffalse
+   82 non_tensor_expr: expr • '+' expr
+   83                | expr • '-' expr
+   84                | expr • '*' expr
+   85                | expr • '/' expr
+   86                | expr • '%' expr
+   87                | expr • tAND expr
+   88                | expr • tOR expr
+   89                | expr • '<' expr
+   90                | expr • '>' expr
+   91                | expr • tGE expr
+   92                | expr • tLE expr
+   93                | expr • tNE expr
+   94                | expr • tEQ expr
+  110 tensor_expr: expr • '.' tCAPACITY
+  111            | expr • '.' tRANK
+  112            | expr • '.' tRESHAPE '(' new_dims ')'
+  113            | expr • tCONTRACT expr
+  114            | expr • '.' tDIMS
+  115            | expr • '.' tDIM '(' expr ')'
+
+    tCONTRACT  shift, and go to state 98
+    tOR        shift, and go to state 99
+    tAND       shift, and go to state 100
+    tNE        shift, and go to state 101
+    tEQ        shift, and go to state 102
+    '<'        shift, and go to state 103
+    tLE        shift, and go to state 104
+    tGE        shift, and go to state 105
+    '>'        shift, and go to state 106
+    '+'        shift, and go to state 107
+    '-'        shift, and go to state 108
+    '*'        shift, and go to state 109
+    '/'        shift, and go to state 110
+    '%'        shift, and go to state 111
+    '.'        shift, and go to state 112
+    ')'        shift, and go to state 276
+
+
+State 275
+
+   57 stmt: tFOR '(' opt_forinit ';' opt_exprs ';' opt_exprs ')' • stmt
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    block            go to state 216
+    stmt             go to state 277
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 276
+
+   62 iffalse: tELIF '(' expr ')' • stmt
+   63        | tELIF '(' expr ')' • stmt iffalse
+
+    tINPUT       shift, and go to state 48
+    tIF          shift, and go to state 209
+    tFOR         shift, and go to state 210
+    tBREAK       shift, and go to state 211
+    tCONTINUE    shift, and go to state 212
+    tSIZEOF      shift, and go to state 49
+    tOBJECTS     shift, and go to state 50
+    tRETURN      shift, and go to state 213
+    tWRITE       shift, and go to state 214
+    tWRITELN     shift, and go to state 215
+    tINTEGER     shift, and go to state 51
+    tREAL        shift, and go to state 52
+    tIDENTIFIER  shift, and go to state 53
+    tSTRING      shift, and go to state 54
+    tNULLPTR     shift, and go to state 55
+    '~'          shift, and go to state 56
+    '+'          shift, and go to state 57
+    '-'          shift, and go to state 58
+    '('          shift, and go to state 59
+    '{'          shift, and go to state 163
+    '['          shift, and go to state 60
+
+    block            go to state 216
+    stmt             go to state 278
+    return           go to state 220
+    expr             go to state 221
+    non_tensor_expr  go to state 62
+    tensor           go to state 63
+    tensor_expr      go to state 64
+    lval             go to state 65
+    string           go to state 66
+
+
+State 277
+
+   57 stmt: tFOR '(' opt_forinit ';' opt_exprs ';' opt_exprs ')' stmt •
+
+    $default  reduce using rule 57 (stmt)
+
+
+State 278
+
+   62 iffalse: tELIF '(' expr ')' stmt •
+   63        | tELIF '(' expr ')' stmt • iffalse
+
+    tELIF  shift, and go to state 266
+    tELSE  shift, and go to state 267
+
+    $default  reduce using rule 62 (iffalse)
+
+    iffalse  go to state 279
+
+
+State 279
+
+   63 iffalse: tELIF '(' expr ')' stmt iffalse •
+
+    $default  reduce using rule 63 (iffalse)

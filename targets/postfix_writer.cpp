@@ -380,7 +380,7 @@ void udf::postfix_writer::do_print_node(udf::print_node * const node, int lvl) {
 
 void udf::postfix_writer::do_for_node(udf::for_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  int lbl1, lbl2, lbl3;
+  int lbl1, lbl2, lbl3;  // lbl1 is the loop start, lbl2 is the end, lbl3 is the increment
   node->init()->accept(this, lvl);
   _pf.LABEL(mklbl(lbl1 = ++_lbl));
   node->condition()->accept(this, lvl);
@@ -714,14 +714,14 @@ void udf::postfix_writer::do_index_node(udf::index_node * const node, int lvl) {
     node->base()->accept(this, lvl);
   } else {
     if (_function) {
-      _pf.LOCV(-_function->type()->size());
+      _pf.LOCV(-_function->type()->size());  // the return value is at the top of the stack
     } else {
       std::cerr << "FATAL: " << node->lineno() << ": trying to use return value outside function" << std::endl;
     }
   }
   node->index()->accept(this, lvl);
-  _pf.INT(node->type()->size()); 
-  _pf.MUL();                     
+  _pf.INT(node->type()->size()); // size of the indexed type
+  _pf.MUL();      // multiply index by size of the type               
   _pf.ADD();
 }
 
